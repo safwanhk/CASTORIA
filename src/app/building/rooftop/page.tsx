@@ -2,28 +2,23 @@
 
 import Link from "next/link";
 import { FloorHero } from "@/components/building/FloorHero";
-import { CharacterLogo } from "@/components/characters/CharacterLogo";
-import { getFloor } from "@/data/floors";
+import { Versus } from "@/components/clash/Versus";
 import { useWorld } from "@/context/WorldContext";
+import { getFloor } from "@/data/floors";
 
 export default function RooftopFloorPage() {
-  const { couples, episodes, findCharacter, openCharacter, openEpisode, world } =
-    useWorld();
+  const { couples, episodes, findCharacter, openEpisode, world } = useWorld();
   const floor = getFloor("rooftop")!;
   const alumni = couples.filter((c) => c.status === "left_together");
-  const highlights = episodes.slice(0, 3);
 
   return (
     <div className="page-shell">
-      <div className="page-max grid gap-6">
-        <FloorHero floor={floor} />
-
-        <section className="border border-line bg-panel p-5">
-          <h2 className="m-0 text-[11px] font-medium tracking-[0.12em] text-faint uppercase">
-            Season highlights
-          </h2>
-          <div className="mt-4 grid gap-3 md:grid-cols-3">
-            {highlights.map((ep) => {
+      <FloorHero floor={floor} />
+      <div className="page-max grid gap-16">
+        <section>
+          <h2 className="page-h2">Season highlights</h2>
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {episodes.slice(0, 3).map((ep) => {
               const a = findCharacter(ep.a);
               const b = findCharacter(ep.b);
               if (!a || !b) return null;
@@ -32,69 +27,53 @@ export default function RooftopFloorPage() {
                   key={ep.id}
                   type="button"
                   onClick={() => openEpisode(ep.id)}
-                  className="border border-line2 bg-[var(--elevated)] p-4 text-left hover:border-[rgba(60,60,250,0.35)]"
+                  className="tile flex flex-col overflow-hidden text-left transition-colors hover:bg-[var(--panel2)]"
                 >
-                  <div className="flex items-center gap-2">
-                    <CharacterLogo character={a} size={32} />
-                    <span className="text-accent">×</span>
-                    <CharacterLogo character={b} size={32} />
-                  </div>
-                  <div className="mt-3 text-[15px] font-medium">{ep.title}</div>
-                  <p className="mt-1 mb-0 text-[12.5px] text-dim">
-                    {ep.rivalry ?? ep.narrative}
-                  </p>
+                  <Versus a={a} b={b} />
+                  <span className="grid gap-2 p-6">
+                    <span className="font-display text-[1.3rem] font-bold">{ep.title}</span>
+                    <span className="text-[15px] text-dim">{ep.rivalry ?? ep.narrative}</span>
+                  </span>
                 </button>
               );
             })}
           </div>
         </section>
 
-        <section className="border border-line bg-panel p-5">
-          <h2 className="m-0 text-[11px] font-medium tracking-[0.12em] text-faint uppercase">
-            Reunion circle
-          </h2>
+        <section>
+          <h2 className="page-h2">Reunion circle</h2>
           {alumni.length === 0 ? (
-            <p className="mt-4 text-dim">
-              No alumni reunions yet.{" "}
-              <Link href="/couples" className="text-accent">
-                Watch alliances
+            <p className="m-0 text-[16px] text-dim">
+              Nobody has come back yet.{" "}
+              <Link href="/couples" className="text-[var(--lamp)] underline underline-offset-4">
+                See who is allied
               </Link>
             </p>
           ) : (
-            <div className="mt-4 grid gap-3">
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {alumni.map((r) => {
                 const a = findCharacter(r.a);
                 const b = findCharacter(r.b);
                 if (!a || !b) return null;
                 return (
-                  <div
-                    key={`${r.a}-${r.b}`}
-                    className="flex flex-wrap items-center gap-3 border border-line2 bg-[var(--elevated)] px-4 py-3"
-                  >
-                    <button type="button" onClick={() => openCharacter(a.id)}>
-                      <CharacterLogo character={a} size={36} />
-                    </button>
-                    <button type="button" onClick={() => openCharacter(b.id)}>
-                      <CharacterLogo character={b} size={36} />
-                    </button>
-                    <div className="min-w-0">
-                      <div className="font-medium">
+                  <article key={`${r.a}-${r.b}`} className="tile overflow-hidden">
+                    <Versus a={a} b={b} />
+                    <div className="p-6">
+                      <h3 className="font-display m-0 text-[1.3rem] font-bold">
                         {a.name} & {b.name}
-                      </div>
-                      <div className="text-[12px] text-dim">
-                        Left together {r.leftAt ?? "-"}
-                      </div>
+                      </h3>
+                      {r.leftAt ? (
+                        <p className="mt-2 mb-0 text-[15px] text-dim">Left together {r.leftAt}</p>
+                      ) : null}
                     </div>
-                  </div>
+                  </article>
                 );
               })}
             </div>
           )}
         </section>
 
-        <p className="text-center text-[11px] text-faint">
-          {world.site.mockBadge}
-        </p>
+        <p className="m-0 text-[13px] text-faint">{world.site.mockBadge}</p>
       </div>
     </div>
   );

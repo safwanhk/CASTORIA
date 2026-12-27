@@ -24,11 +24,11 @@ export function ClashModal() {
       open
       onClose={closeEpisode}
       labelledBy="clash-modal-title"
-      className="flex max-h-[min(780px,calc(100vh-40px))] w-[min(720px,100%)] flex-col overflow-hidden border border-[rgba(60,60,250,0.28)] bg-panel"
+      className="flex max-h-[min(780px,calc(100vh-40px))] w-[min(720px,100%)] flex-col overflow-hidden bg-panel"
     >
       <button
         type="button"
-        className="absolute top-3 right-3 z-[2] grid h-8 w-8 place-items-center border border-line2 bg-[rgba(8,8,14,0.85)] text-dim"
+        className="absolute top-3 right-3 z-[2] grid h-11 w-11 place-items-center rounded-full bg-[rgba(11,8,32,0.8)] text-white"
         aria-label="Close"
         onClick={closeEpisode}
       >
@@ -97,7 +97,7 @@ export function ClashModal() {
               <div
                 key={`${line.who}-${i}`}
                 className={`max-w-[85%] rounded-2xl border border-line px-3.5 py-2.5 text-[14px] leading-[1.45] ${
-                  right ? "self-end bg-[#1d1d21] ml-auto" : "self-start bg-panel2"
+                  right ? "self-end bg-[#33247a] ml-auto" : "self-start bg-panel2"
                 }`}
               >
                 <small

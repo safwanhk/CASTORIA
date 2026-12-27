@@ -128,6 +128,8 @@ export type SparklinePillProps = {
   avatar: ReactNode;
   density?: "card" | "spotlight" | "modal" | "hero" | "feed";
   expandable?: boolean;
+  /** What the points cover */
+  caption?: string;
   className?: string;
 };
 
@@ -141,6 +143,7 @@ export function SparklinePill({
   avatar,
   density = "card",
   expandable = false,
+  caption = "24h sample chart",
   className,
 }: SparklinePillProps) {
   const [expanded, setExpanded] = useState(false);
@@ -153,8 +156,8 @@ export function SparklinePill({
         : density === "hero"
           ? 84
           : density === "feed"
-            ? 64
-            : 82;
+            ? 44
+            : 52;
   const sparkH = density === "modal" ? 34 : density === "feed" ? 24 : 28;
 
   const row = (
@@ -174,14 +177,14 @@ export function SparklinePill({
       <div className="shrink-0">{avatar}</div>
       <div className="min-w-0 flex-1 text-left">
         <div className="flex items-baseline gap-1.5 truncate">
-          <span className="truncate text-[13px] font-semibold tracking-[-0.015em] text-[var(--text)]">
+          <span className="shrink-0 text-[12.5px] font-semibold tracking-[-0.015em] text-[var(--text)]">
             {name}
           </span>
-          <span className="shrink-0 text-[10.5px] font-medium text-[var(--faint)] uppercase">
+          <span className="min-w-0 truncate text-[9.5px] font-medium text-[var(--faint)] uppercase">
             {ticker}
           </span>
         </div>
-        <div className="mt-0.5 flex items-baseline gap-1.5 text-[11.5px] tabular-nums">
+        <div className="mt-0.5 flex items-baseline gap-1.5 text-[10.5px] whitespace-nowrap">
           <span className="font-medium text-[var(--dim)]">
             {formatCoinPrice(price)}
           </span>
@@ -203,6 +206,7 @@ export function SparklinePill({
         width={sparkW}
         height={sparkH}
         idSuffix={`${id}-${density}`}
+        className={density === "modal" ? "max-sm:hidden" : undefined}
       />
 
       {expandable ? (
@@ -217,7 +221,7 @@ export function SparklinePill({
           <MiniChartIcon active={expanded} />
         </button>
       ) : (
-        <span className="pl-0.5" title="24h mock chart">
+        <span className="pl-0.5" title={caption}>
           <MiniChartIcon />
         </span>
       )}
@@ -232,7 +236,9 @@ export function SparklinePill({
       {expanded ? (
         <div className="mt-2 rounded-[14px] border border-[rgba(255,255,255,0.08)] bg-[#07070d] p-3">
           <div className="mb-2 flex items-center justify-between text-[11px] text-[var(--faint)]">
-            <span>24h mock tape · ${ticker}</span>
+            <span>
+              ${ticker}, {caption}
+            </span>
             <span className={positive ? "text-[#34d399]" : "text-[#ff5a5a]"}>
               {formatCoinPrice(price)} ({positive ? "+" : ""}
               {changePct.toFixed(2)}%)

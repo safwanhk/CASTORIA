@@ -1,4 +1,4 @@
-import { MOCK_MARKET, readPersonality, MARKET_AS_OF } from "@/data/market";
+import { currentReading } from "@/data/market";
 import type { FeedEvent } from "@/lib/types";
 
 const CAST_CYCLE = [
@@ -343,13 +343,7 @@ export function nextMockFeedEvent(nowLabel: string): FeedEvent {
   seq += 1;
   const nonce = Math.random().toString(36).slice(2, 8);
   const id = CAST_CYCLE[seq % CAST_CYCLE.length];
-  const snap = MOCK_MARKET[id];
-  const reading = readPersonality(snap, {
-    asOf: MARKET_AS_OF,
-    source: "mock",
-    characterId: id,
-    characterName: id.toUpperCase(),
-  });
+  const reading = currentReading(id, id.toUpperCase());
 
   // Mix mood lines with classic villa banter
   if (seq % 3 !== 0) {

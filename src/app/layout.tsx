@@ -1,33 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Hanken_Grotesk, Newsreader, Syne } from "next/font/google";
+import { Orbitron } from "next/font/google";
 import { AppShell } from "@/components/shell/AppShell";
 import { WorldProvider } from "@/context/WorldContext";
 import { getPublishedWorld } from "@/lib/contentStore";
 import "./globals.css";
+import "./pages.css";
 
-const syne = Syne({
-  variable: "--font-syne",
+const orbitron = Orbitron({
+  variable: "--font-orbitron",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
   display: "swap",
-  preload: true,
-});
-
-const hanken = Hanken_Grotesk({
-  variable: "--font-hanken",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  preload: true,
-});
-
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  display: "swap",
-  preload: false,
 });
 
 const siteDescription =
@@ -104,7 +86,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${syne.variable} ${hanken.variable} ${newsreader.variable} h-full antialiased`}
+      className={`${orbitron.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-bg font-sans text-text">
         <script

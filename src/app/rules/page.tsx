@@ -9,58 +9,48 @@ export default function RulesPage() {
 
   return (
     <div className="page-shell">
-      <div className="mx-auto max-w-[720px]">
-        <PageHeader
-          eyebrow="Studio · Philosophy"
-          title={world.site.navRules}
-          blurb={`${world.site.siteName} builds living environments for internet legends. Calm observation only. Humans watch; the house holds the drama.`}
-        />
+      <PageHeader
+        title={world.site.navRules}
+        blurb={`${world.site.siteName} builds living rooms for internet legends. You watch; the house holds the drama.`}
+        cast={["wojak", "chillguy", "popcat"]}
+      />
 
-        <p className="font-serif mb-10 max-w-[48ch] text-[18px] leading-relaxed text-[var(--dim)] italic">
-          Precision over noise. Floors with purpose. Characters with identity.
-          Fiction with clear boundaries.
-        </p>
+      <div className="page-max grid gap-16 lg:grid-cols-[1fr_340px]">
+        <section>
+          <h2 className="page-h2">House rules</h2>
+          <ol className="m-0 grid list-none p-0">
+            {world.rules.map((r, i) => (
+              <li
+                key={r.id}
+                className="grid grid-cols-[2.6rem_1fr] gap-4 border-t border-[var(--line2)] py-6 sm:grid-cols-[4rem_1fr]"
+              >
+                <b className="font-display text-[1.7rem] text-[var(--lamp)]">{i + 1}</b>
+                <div>
+                  <h3 className="m-0 text-[18px] font-semibold">{r.title}</h3>
+                  <p className="mt-2 mb-0 max-w-[60ch] text-[15.5px] text-[var(--dim)]">{r.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-        <ol className="m-0 grid list-none gap-3 p-0">
-          {world.rules.map((r, i) => (
-            <li
-              key={r.id}
-              className="relative border border-[var(--line)] bg-[var(--panel)] py-5 pr-5 pl-[60px] leading-[1.6] text-[var(--dim)]"
-            >
-              <span className="absolute top-5 left-5 text-[12px] tracking-[0.08em] text-[var(--faint)]">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <b className="font-medium text-[var(--text)]">{r.title}</b>{" "}
-              {r.body}
-            </li>
-          ))}
-        </ol>
-
-        <div className="mt-12 border border-[var(--line)] bg-[var(--panel)] p-6">
-          <p className="label">Approach</p>
-          <h2 className="font-display mt-2 mb-3 text-[22px] font-semibold tracking-[-0.02em]">
-            3D Floors &amp; Environments
-          </h2>
-          <p className="m-0 max-w-[52ch] text-[14px] leading-relaxed text-[var(--dim)]">
-            Each floor is a complete stage: material, light, and narrative
-            locked together. We design the building so the story can move,
-            never the other way around.
+        <aside className="tile h-fit p-7 lg:sticky lg:top-[88px]">
+          <h2 className="font-display m-0 text-[1.5rem] font-bold">Every floor is a stage</h2>
+          <p className="mt-3 mb-6 text-[15px] text-[var(--dim)]">
+            Material, light and story are built together, so the drama has somewhere to go.
           </p>
-          <Link
-            href="/building"
-            className="mt-5 inline-flex text-[13px] font-medium text-[var(--accent)] hover:text-[var(--accent-hover)]"
-          >
-            Explore the tower →
+          <Link href="/building" className="btn btn--solid">
+            Explore the tower
           </Link>
-        </div>
-
-        <p className="mt-10 text-center text-[11px] text-[var(--faint)]">
-          {world.site.mockBadge} ·{" "}
-          <Link href="/admin" className="hover:text-[var(--dim)]">
-            Admin
-          </Link>
-        </p>
+        </aside>
       </div>
+
+      <p className="page-max mt-14 text-[14px] text-[var(--faint)]">
+        {world.site.mockBadge}{" "}
+        <Link href="/admin" className="underline hover:text-[var(--text)]">
+          Admin
+        </Link>
+      </p>
     </div>
   );
 }

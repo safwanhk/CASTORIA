@@ -219,7 +219,7 @@ export function LazyVillaSection({ title, body, button }: HomeContent["stage"]) 
                         key={c.id}
                         type="button"
                         onClick={() => openCharacter(c.id)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11.5px] tabular-nums transition-colors hover:border-[rgba(124,133,255,0.45)] hover:bg-white/[0.07]"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11.5px] transition-colors hover:border-[rgba(124,133,255,0.45)] hover:bg-white/[0.07]"
                       >
                         <span className="font-semibold text-[var(--text)]">
                           ${c.ticker}
@@ -323,7 +323,7 @@ export function LazyVillaSection({ title, body, button }: HomeContent["stage"]) 
                       key={c.id}
                       type="button"
                       onClick={() => openCharacter(c.id)}
-                      className="inline-flex shrink-0 items-center gap-2 rounded-md border border-white/[0.06] bg-white/[0.025] px-2.5 py-1 text-[11.5px] tabular-nums transition-colors hover:border-[rgba(124,133,255,0.42)] hover:bg-white/[0.07]"
+                      className="inline-flex shrink-0 items-center gap-2 rounded-md border border-white/[0.06] bg-white/[0.025] px-2.5 py-1 text-[11.5px] transition-colors hover:border-[rgba(124,133,255,0.42)] hover:bg-white/[0.07]"
                     >
                       <span className="font-semibold tracking-[-0.01em] text-[var(--text)]">
                         ${c.ticker}

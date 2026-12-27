@@ -14,9 +14,10 @@ export default function ConfessionalFloorPage() {
 
   return (
     <div className="page-shell">
-      <div className="page-max grid gap-6">
-        <FloorHero floor={floor} />
-        <div className="grid gap-3">
+      <FloorHero floor={floor} />
+      <div className="page-max">
+        <h2 className="page-h2">Said behind closed doors</h2>
+        <div className="grid gap-4 lg:grid-cols-2">
           {cuts.length === 0 ? (
             <p className="text-dim">No confessionals yet.</p>
           ) : (
@@ -26,29 +27,26 @@ export default function ConfessionalFloorPage() {
               return (
                 <article
                   key={ev.id}
-                  className="flex gap-3 border border-line bg-panel p-4"
+                  className="tile flex gap-4 p-6"
                 >
                   <button type="button" onClick={() => openCharacter(from.id)}>
-                    <CharacterLogo character={from} size={42} />
+                    <CharacterLogo character={from} size={54} />
                   </button>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
-                        className="font-semibold"
+                        className="text-[16px] font-semibold"
                         style={{ color: from.color }}
                         onClick={() => openCharacter(from.id)}
                       >
                         {from.name}
                       </button>
-                      <span className="border border-line2 px-1.5 py-0.5 text-[10px] text-dim uppercase">
-                        {ev.kind === "dates" ? "clash" : ev.kind}
-                      </span>
-                      <span className="ml-auto font-mono text-[11px] text-faint">
+                      <span className="ml-auto text-[13px] text-faint">
                         {ev.at}
                       </span>
                     </div>
-                    <p className="mt-1 mb-0 text-[14px] leading-snug">{ev.text}</p>
+                    <p className="mt-1.5 mb-0 text-[16px] leading-relaxed">{ev.text}</p>
                   </div>
                 </article>
               );

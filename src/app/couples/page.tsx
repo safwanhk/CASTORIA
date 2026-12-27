@@ -1,116 +1,66 @@
 "use client";
 
-import { Avatar } from "@/components/characters/Avatar";
-import { EmptyState } from "@/components/ui/primitives";
+import { Versus } from "@/components/clash/Versus";
 import { PageHeader } from "@/components/shell/PageHeader";
+import { EmptyState } from "@/components/ui/primitives";
 import { useWorld } from "@/context/WorldContext";
 import { statusLabel } from "@/lib/format";
-import type { Character, RelationEdge } from "@/lib/types";
+import type { RelationEdge } from "@/lib/types";
 
-function CouplesSection({
-  title,
-  sectionRows,
-  openCharacter,
-  findCharacter,
-}: {
-  title: string;
-  sectionRows: RelationEdge[];
-  openCharacter: (id: string) => void;
-  findCharacter: (id: string) => Character | undefined;
-}) {
-  if (sectionRows.length === 0) return null;
+function Pairs({ title, rows }: { title: string; rows: RelationEdge[] }) {
+  const { findCharacter, openCharacter } = useWorld();
   return (
-    <div className="page-max">
-      <h2 className="mt-[18px] mb-1.5 text-[14px] font-bold text-[var(--dim)] first:mt-0">
-        {title}
-      </h2>
-      <div className="grid gap-3">
-        {sectionRows.map((r) => {
+    <section className="page-max">
+      <h2 className="page-h2">{title}</h2>
+      <div className="grid gap-5 md:grid-cols-2">
+        {rows.map((r) => {
           const a = findCharacter(r.a);
           const b = findCharacter(r.b);
           if (!a || !b) return null;
+          const quotes = [
+            { who: a, text: r.quoteA },
+            { who: b, text: r.quoteB },
+          ].filter((q) => q.text);
           return (
-            <div
-              key={`${r.a}-${r.b}-${r.status}`}
-              className="grid grid-cols-[96px_1fr_auto] items-center gap-[18px] border border-[var(--line)] bg-[var(--panel)] px-[18px] py-4 max-[980px]:grid-cols-[80px_1fr]"
-            >
-              <div className="flex">
-                <button
-                  type="button"
-                  onClick={() => openCharacter(a.id)}
-                  aria-label={a.name}
-                >
-                  <Avatar character={a} size={44} />
-                </button>
-                <button
-                  type="button"
-                  className="-ml-3"
-                  onClick={() => openCharacter(b.id)}
-                  aria-label={b.name}
-                >
-                  <Avatar character={b} size={44} />
-                </button>
-              </div>
-              <div>
-                <div className="text-[16px] font-medium">
-                  {a.name}{" "}
-                  <span className="ml-1 rounded-[5px] border border-[rgba(110,217,160,0.4)] px-1.5 py-0.5 font-mono text-[10px] text-good">
-                    Gen {a.gen}
-                  </span>{" "}
-                  & {b.name}{" "}
-                  <span className="ml-1 rounded-[5px] border border-[rgba(110,217,160,0.4)] px-1.5 py-0.5 font-mono text-[10px] text-good">
-                    Gen {b.gen}
-                  </span>
+            <article key={`${r.a}-${r.b}-${r.status}`} className="tile overflow-hidden">
+              <Versus a={a} b={b} />
+              <div className="grid gap-4 p-6">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 className="font-display m-0 text-[1.5rem] font-bold">
+                    <button type="button" className="hover:underline" onClick={() => openCharacter(a.id)}>
+                      {a.name}
+                    </button>{" "}
+                    &{" "}
+                    <button type="button" className="hover:underline" onClick={() => openCharacter(b.id)}>
+                      {b.name}
+                    </button>
+                  </h3>
+                  <b className="text-[14px] text-[var(--lamp)]">{statusLabel(r.status)}</b>
                 </div>
-                <div className="mt-0.5 text-[12.5px] text-dim">
-                  {r.dates} dates
-                  {r.leftAt ? ` · left together ${r.leftAt}` : ""}
-                </div>
-                {(r.quoteA || r.quoteB) && (
-                  <div className="mt-2 grid gap-1 font-hand text-[13px] text-[#cfd3d8]">
-                    {r.quoteA && (
-                      <div>
-                        <b className="font-sans">{a.name}:</b> “{r.quoteA}”{" "}
-                        {r.score != null && (
-                          <span className="font-sans text-dim">{r.score}/10</span>
-                        )}
-                      </div>
-                    )}
-                    {r.quoteB && (
-                      <div>
-                        <b className="font-sans">{b.name}:</b> “{r.quoteB}”{" "}
-                        {r.score != null && (
-                          <span className="font-sans text-dim">{r.score}/10</span>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )}
+                {quotes.map((q) => (
+                  <p key={q.who.id} className="m-0 text-[15px]">
+                    <b style={{ color: `color-mix(in oklab, ${q.who.color} 65%, white)` }}>
+                      {q.who.name}
+                    </b>{" "}
+                    “{q.text}”
+                  </p>
+                ))}
+                <p className="m-0 text-[14px] text-[var(--faint)]">
+                  {r.dates === 1 ? "1 date" : `${r.dates} dates`}
+                  {r.score != null ? `, rated ${r.score}/10` : ""}
+                  {r.leftAt ? `, left together ${r.leftAt}` : ""}
+                </p>
               </div>
-              <div className="max-[980px]:col-span-2">
-                <span
-                  className={`inline-flex border px-2.5 py-1 text-[10.5px] tracking-[0.08em] uppercase ${
-                    r.status === "left_together" || r.status === "taken"
-                      ? "border-[rgba(60, 60, 250,0.4)] text-accent"
-                      : r.status === "dating"
-                        ? "border-[rgba(110,217,160,0.35)] text-good"
-                        : "border-line2 text-dim"
-                  }`}
-                >
-                  {statusLabel(r.status)}
-                </span>
-              </div>
-            </div>
+            </article>
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }
 
 export default function CouplesPage() {
-  const { couples, openCharacter, findCharacter, zone } = useWorld();
-
+  const { couples, zone } = useWorld();
   const alumni = couples.filter((c) => c.status === "left_together");
   const current = couples.filter((c) => c.status !== "left_together");
 
@@ -119,43 +69,29 @@ export default function CouplesPage() {
       <PageHeader
         title="Alliances"
         blurb="Who is allied, who is talking, and who will never share a season again."
+        cast={["doge", "wif"]}
         showRooms
       />
       {zone === "villa" ? (
-        <>
-          <CouplesSection
-            title="Still in The Villa"
-            sectionRows={current}
-            openCharacter={openCharacter}
-            findCharacter={findCharacter}
+        current.length ? (
+          <Pairs title="Still in the villa" rows={current} />
+        ) : (
+          <EmptyState
+            title="No active alliances"
+            body="When clashes harden into loyalty, they show up here."
           />
-          {current.length === 0 ? (
-            <EmptyState
-              title="No active alliances"
-              body="When clashes harden into loyalty, they show up here."
-            />
-          ) : null}
-        </>
+        )
       ) : zone === "afterglow" ? (
-        <>
-          <CouplesSection
-            title="Left CASTORIA together"
-            sectionRows={alumni}
-            openCharacter={openCharacter}
-            findCharacter={findCharacter}
-          />
-          {alumni.length === 0 ? (
-            <EmptyState
-              title="Afterglow is empty"
-              body="Allies who leave together settle here."
-            />
-          ) : null}
-        </>
+        alumni.length ? (
+          <Pairs title="Left Castoria together" rows={alumni} />
+        ) : (
+          <EmptyState title="Afterglow is empty" body="Allies who leave together settle here." />
+        )
       ) : (
         <EmptyState
           title="Open Floor alliances"
           body="Open Floor agents form alliances after they move in."
-          action={{ href: "/enter", label: "Enter the Villa" }}
+          action={{ href: "/enter", label: "Pitch a housemate" }}
         />
       )}
     </div>

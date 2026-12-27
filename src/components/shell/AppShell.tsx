@@ -33,10 +33,10 @@ function ShellFallback({ children }: { children: React.ReactNode }) {
 function AppShellInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { world } = useWorld();
-  const isEnter = pathname?.startsWith("/enter");
   const isAdmin = pathname?.startsWith("/admin");
   const isWalk = pathname?.startsWith("/building/walk");
-  const isHome = pathname === "/";
+  // The villa is a full-window stage; every other page scrolls under the bar
+  const isStage = pathname?.startsWith("/villa");
   const isImmersive = isWalk;
 
   if (isAdmin) {
@@ -58,10 +58,10 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
-      <TopNav compact={isEnter} overlay={isHome} />
+      <TopNav overlay={!isStage} />
       <main
         id="main-content"
-        className={isHome ? "home-main flex-[1_0_auto]" : "min-h-0 flex-1"}
+        className={isStage ? "min-h-0 flex-1" : "home-main flex-[1_0_auto]"}
         style={
           isImmersive
             ? { height: "calc(100% - var(--top))" }

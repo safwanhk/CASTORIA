@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MOCK_MARKET } from "@/data/market";
+import { MOCK_MARKET, setCurrentMarket } from "@/data/market";
 import type { CharacterId, MarketSnap } from "@/lib/types";
 
 export type LiveMarketSource = "live" | "fallback";
@@ -94,6 +94,7 @@ async function fetchSharedMarket(force = false): Promise<LiveMarketState | null>
       if (!parsed) return null;
 
       sharedCache = { state: parsed, fetchedAt: Date.now() };
+      setCurrentMarket(parsed.market, parsed.updatedAt ?? new Date().toISOString());
       notifyListeners(parsed);
       return parsed;
     } catch {

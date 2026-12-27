@@ -1,6 +1,6 @@
 "use client";
 
-import { Canvas } from "@react-three/fiber";
+import { Canvas, events, type RootState } from "@react-three/fiber";
 import { ArrowLeft, Layers, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -32,6 +32,20 @@ const ELEVATOR_DECK: ReadonlyArray<{
 ];
 
 const EXTRA_FLOORS: ReadonlyArray<FloorId> = ["confessional", "observatory"];
+
+/** With the mouse captured, whatever sits under the centre dot gets the click. */
+const aimFromCentre: typeof events = (store) => ({
+  ...events(store),
+  compute(event: { offsetX: number; offsetY: number }, state: RootState) {
+    if (document.pointerLockElement) state.pointer.set(0, 0);
+    else
+      state.pointer.set(
+        (event.offsetX / state.size.width) * 2 - 1,
+        -(event.offsetY / state.size.height) * 2 + 1,
+      );
+    state.raycaster.setFromCamera(state.pointer, state.camera);
+  },
+});
 
 export function FloorWalkClient({ floorId }: { floorId: string }) {
   const router = useRouter();
@@ -339,6 +353,7 @@ export function FloorWalkClient({ floorId }: { floorId: string }) {
 
       <Canvas
         dpr={[1, 1.5]}
+        events={aimFromCentre}
         camera={{
           fov: 72,
           near: 0.08,
@@ -352,23 +367,23 @@ export function FloorWalkClient({ floorId }: { floorId: string }) {
         onCreated={({ gl, scene, camera }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping;
           gl.toneMappingExposure = 1.15;
-          scene.fog = new THREE.Fog(space.fog, 8, 28);
+          scene.fog = new THREE.Fog(space.fog, 14, 42);
           camera.rotation.order = "YXZ";
           camera.rotation.y = space.spawn.yaw;
         }}
       >
         <color attach="background" args={[space.fog]} />
-        <hemisphereLight args={["#6a7488", "#1a120e", 0.95]} />
+        <hemisphereLight args={["#efe9ff", "#6a4a90", 1.35]} />
         <directionalLight
-          position={[4, 8, 2]}
-          intensity={1.05}
+          position={[3, 8, 7]}
+          intensity={1.5}
           color="#fff2e0"
         />
         <pointLight
-          position={[0, 2.4, 0]}
-          intensity={0.55}
-          color={floor.accent}
-          distance={18}
+          position={[0, 2.6, -space.halfD * 0.4]}
+          intensity={22}
+          color={space.accent}
+          distance={16}
         />
         <Suspense fallback={null}>
           <FloorInterior space={space} />

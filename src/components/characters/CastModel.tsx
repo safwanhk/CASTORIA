@@ -3,7 +3,7 @@
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useReducedMotion } from "framer-motion";
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import * as THREE from "three";
 
 /** Decoder ships with the site (public/draco), nothing is fetched from a CDN. */
@@ -92,6 +92,8 @@ function prepare(scene: THREE.Object3D) {
 export function CastModel({ id }: { id: string }) {
   const { scene } = useGLTF(`/models/cast/${id}.glb`, DRACO, false, undefined);
   prepare(scene);
+  // A copy each, sharing geometry: an object can only stand in one place at a time
+  const figure = useMemo(() => scene.clone(), [scene]);
   const ref = useRef<THREE.Group>(null);
   const still = useReducedMotion();
 
@@ -106,7 +108,7 @@ export function CastModel({ id }: { id: string }) {
 
   return (
     <group ref={ref}>
-      <primitive object={scene} />
+      <primitive object={figure} />
     </group>
   );
 }

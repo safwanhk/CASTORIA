@@ -2,7 +2,7 @@
 
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type ReactNode } from "react";
-import { Text } from "@react-three/drei";
+import { Text } from "@/components/villa/villa3d/SignText";
 import * as THREE from "three";
 import type { Material } from "three";
 import { BUILDING } from "@/data/venues";

@@ -19,8 +19,8 @@ const href = z
 const link = z.object({ label: text(40), href });
 
 export const SECTION_IDS = [
-  "tour",
   "cast",
+  "tour",
   "stage",
   "clash",
   "seasons",
@@ -118,8 +118,8 @@ export const DEFAULT_HOME: HomeContent = {
     ],
   },
   cast: {
-    title: "Meet the housemates",
-    body: "Pick someone to see how today's chart is treating them.",
+    title: "Everyone stands on their own chart",
+    body: "Taller candle, better day. Switch the time range and watch the house rearrange.",
     ids: [
       "doge", "pepe", "bonk", "popcat", "mog", "shib", "wojak",
       "ansem", "trump", "wif", "chillguy", "whale", "pistacio",

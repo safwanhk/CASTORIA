@@ -5,7 +5,8 @@ import {
   CandleGlyph,
   candleFromChange,
 } from "@/components/ui/CandleGlyph";
-import { MARKET_AS_OF, MOCK_MARKET, readPersonality } from "@/data/market";
+import { feelingFromMarket, FEELING_META, MOCK_MARKET } from "@/data/market";
+import { useLiveMarket } from "@/hooks/useLiveMarket";
 import type { Character } from "@/lib/types";
 
 /** Cast portrait, sticker medallion with optional mood candle. */
@@ -20,13 +21,10 @@ export function Avatar({
   className?: string;
   showMood?: boolean;
 }) {
-  const reading = readPersonality(MOCK_MARKET[character.id], {
-    asOf: MARKET_AS_OF,
-    source: "mock",
-    characterId: character.id,
-    characterName: character.name,
-  });
-  const change = MOCK_MARKET[character.id]?.change24h ?? 0;
+  const { market } = useLiveMarket();
+  const snap = market[character.id] ?? MOCK_MARKET[character.id];
+  const feeling = snap ? FEELING_META[feelingFromMarket(snap)].label : "Quiet";
+  const change = snap?.change24h ?? 0;
   const candle = candleFromChange(change);
   const glyph = Math.max(10, Math.round(size * 0.34));
 
@@ -38,7 +36,7 @@ export function Avatar({
         height: size,
         filter: "drop-shadow(2px 2px 0 rgba(0,0,0,0.55))",
       }}
-      title={`${character.name} · ${reading.feelingLabel}`}
+      title={`${character.name} · ${feeling}`}
     >
       <span
         className="absolute inset-0 rounded-full"

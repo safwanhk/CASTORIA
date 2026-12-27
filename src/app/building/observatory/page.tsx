@@ -1,83 +1,54 @@
 "use client";
 
 import { FloorHero } from "@/components/building/FloorHero";
-import { CharacterLogo } from "@/components/characters/CharacterLogo";
-import { getFloor } from "@/data/floors";
+import { CastFigureImage } from "@/components/home/CastFigureImage";
 import { useWorld } from "@/context/WorldContext";
+import { getFloor } from "@/data/floors";
 import { MARKET_AS_OF, MOCK_MARKET, readPersonality } from "@/data/market";
+import { useLiveMarket } from "@/hooks/useLiveMarket";
 
 export default function ObservatoryFloorPage() {
   const { characters, openCharacter } = useWorld();
+  const { market, updatedAt } = useLiveMarket();
   const floor = getFloor("observatory")!;
 
   return (
     <div className="page-shell">
-      <div className="page-max grid gap-6">
-        <FloorHero floor={floor} />
-        <p className="m-0 border border-line2 bg-panel px-4 py-3 text-[13px] text-dim">
-          Personality readings are mapped from{" "}
-          <span className="text-gold">MOCK</span> market snapshots for
-          entertainment only, not advice, not predictions. Tape as of{" "}
-          <span className="font-mono text-faint">
-            {new Date(MARKET_AS_OF).toUTCString()}
-          </span>
-          .
-        </p>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <FloorHero floor={floor} />
+      <div className="page-max">
+        <h2 className="page-h2">How everyone feels right now</h2>
+        <div className="grid gap-5 lg:grid-cols-2">
           {characters.map((c) => {
-            const snap = MOCK_MARKET[c.id];
+            const snap = market[c.id] ?? MOCK_MARKET[c.id];
             const reading = readPersonality(snap, {
-              asOf: MARKET_AS_OF,
-              source: "mock",
+              asOf: snap?.live && updatedAt ? updatedAt : MARKET_AS_OF,
+              source: snap?.live ? "live" : "mock",
             });
             return (
               <button
                 key={c.id}
                 type="button"
                 onClick={() => openCharacter(c.id)}
-                className="border border-line bg-panel p-4 text-left transition-colors hover:border-[rgba(60,60,250,0.35)]"
+                className="mood"
+                style={{ ["--color" as string]: c.color }}
               >
-                <div className="flex items-center gap-3">
-                  <CharacterLogo character={c} size={48} />
-                  <div>
-                    <div className="text-[16px] font-medium">{c.name}</div>
-                    <div className="font-mono text-[11px] text-faint">
-                      {c.ticker} · {c.archetype}
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-4 flex items-center justify-between gap-2">
-                  <span style={{ color: c.color }} className="text-[15px] font-medium">
-                    {reading.behavior}
+                <span className="mood__copy">
+                  <span className="mood__name">{c.name} is</span>
+                  <span className="mood__word">{reading.behavior}</span>
+                  <span className="mood__meter" aria-hidden>
+                    <i style={{ scale: `${reading.intensity / 100} 1` }} />
                   </span>
-                  <span className="font-mono text-[11px] text-dim">
-                    {reading.intensity}/100
-                  </span>
-                </div>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
-                  <i
-                    className="block h-full rounded-full"
-                    style={{
-                      width: `${reading.intensity}%`,
-                      background: c.color,
-                    }}
-                  />
-                </div>
-                <p className="mt-3 mb-0 text-[13px] text-dim">{reading.blurb}</p>
-                <ul className="mt-3 mb-0 list-none space-y-1 p-0">
-                  {reading.drivers.map((d) => (
-                    <li
-                      key={d}
-                      className="font-mono text-[10px] tracking-[0.04em] text-faint"
-                    >
-                      · {d}
-                    </li>
-                  ))}
-                </ul>
+                  <span className="mood__line">{reading.blurb}</span>
+                </span>
+                <CastFigureImage character={c} />
               </button>
             );
           })}
         </div>
+        <p className="mt-8 mb-0 text-[14px] text-faint">
+          Moods come from each coin’s live price over the last 24 hours. Fiction
+          only, never advice.
+        </p>
       </div>
     </div>
   );

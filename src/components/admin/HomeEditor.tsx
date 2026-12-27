@@ -244,7 +244,7 @@ export function HomeEditor({
                   })
                 }
                 className={`min-h-10 rounded-full border px-4 text-[13px] font-medium ${
-                  on ? "border-accent bg-accent text-white" : "border-line2 text-dim hover:text-text"
+                  on ? "border-accent bg-accent text-[var(--accent-ink)]" : "border-line2 text-dim hover:text-text"
                 }`}
               >
                 {c.name}
@@ -445,7 +445,7 @@ export function HomeEditor({
           type="button"
           disabled={!dirty || busy || Boolean(problem)}
           onClick={publish}
-          className="h-10 rounded-[11px] bg-accent px-5 text-[13px] font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-35"
+          className="h-10 rounded-[11px] bg-accent px-5 text-[13px] font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-35"
         >
           {busy ? "Publishing…" : "Publish"}
         </button>

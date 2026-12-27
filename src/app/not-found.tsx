@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="grid min-h-[60vh] place-items-center px-4 py-16">
+    <div className="grid min-h-[80vh] place-items-center px-4 py-16">
       <div className="max-w-[420px] text-center">
         <Image
           src="/castoria-logo.png"
@@ -24,13 +24,13 @@ export default function NotFound() {
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/building"
-            className="inline-flex h-10 items-center bg-[var(--accent)] px-4 text-[13px] font-medium text-[var(--accent-ink)]"
+            className="btn btn--solid"
           >
             Tower lobby
           </Link>
           <Link
             href="/"
-            className="inline-flex h-10 items-center border border-[var(--line2)] px-4 text-[13px] font-medium text-[var(--dim)]"
+            className="btn btn--ghost"
           >
             The Villa
           </Link>

@@ -50,6 +50,7 @@ export function PlayerControls({
     if (!enabled) return;
     const el = gl.domElement;
     el.style.touchAction = "none";
+    delete document.body.dataset.aim;
 
     const down = (e: KeyboardEvent) => {
       keys.current[e.code] = true;
@@ -62,9 +63,11 @@ export function PlayerControls({
     };
 
     const onClick = () => {
-      if (document.pointerLockElement !== el) {
-        el.requestPointerLock?.();
-      }
+      // Wait for the 3D scene to say whether the click was meant for a character
+      window.setTimeout(() => {
+        if (document.body.dataset.aim || document.pointerLockElement === el) return;
+        Promise.resolve(el.requestPointerLock?.()).catch(() => {});
+      });
     };
     const onLockChange = () => {
       locked.current = document.pointerLockElement === el;

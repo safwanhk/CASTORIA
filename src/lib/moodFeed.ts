@@ -2,7 +2,7 @@
  * Build confessional / chat events from each character's coin-chart mood.
  * Entertainment only, never trading advice.
  */
-import { MARKET_AS_OF, MOCK_MARKET, readPersonality } from "@/data/market";
+import { currentReading } from "@/data/market";
 import type { Character, FeedEvent, FeedKind, VillaRoom } from "@/lib/types";
 import { VENUES } from "@/data/venues";
 
@@ -12,12 +12,7 @@ const ROOM_LABEL: Record<string, string> = Object.fromEntries([
 ]);
 
 export function readingForCharacter(c: Character) {
-  return readPersonality(MOCK_MARKET[c.id], {
-    asOf: MARKET_AS_OF,
-    source: "mock",
-    characterId: c.id,
-    characterName: c.name,
-  });
+  return currentReading(c.id, c.name);
 }
 
 export function moodFeedEvent(

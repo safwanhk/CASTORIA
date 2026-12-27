@@ -27,7 +27,7 @@ export function Button({
   return (
     <button
       {...props}
-      className={`inline-flex h-10 items-center justify-center px-4 text-[13px] font-medium transition-colors ${styles} ${className}`}
+      className={`inline-flex h-10 items-center justify-center rounded-full px-5 text-[13px] font-medium transition-colors ${styles} ${className}`}
     />
   );
 }
@@ -42,15 +42,15 @@ export function EmptyState({
   action?: { href: string; label: string };
 }) {
   return (
-    <div className="mx-auto max-w-[420px] border border-[var(--line)] bg-[var(--panel)] px-6 py-10 text-center">
-      <h3 className="font-display m-0 text-[17px] font-semibold">{title}</h3>
+    <div className="tile mx-auto max-w-[460px] px-7 py-12 text-center">
+      <h3 className="font-display m-0 text-[1.4rem] font-bold">{title}</h3>
       {body ? (
         <p className="mt-2 mb-0 text-[14px] text-[var(--dim)]">{body}</p>
       ) : null}
       {action ? (
         <Link
           href={action.href}
-          className="mt-5 inline-flex h-10 items-center bg-[var(--accent)] px-4 text-[13px] font-medium text-[var(--accent-ink)]"
+          className="btn btn--solid mt-6"
         >
           {action.label}
         </Link>
@@ -120,7 +120,7 @@ export function ModalFrame({
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy ?? titleId}
-        className={`anim-pop relative outline-none ${className}`}
+        className={`anim-pop relative rounded-[var(--radius-tile)] outline-none ${className}`}
       >
         {children}
       </div>
@@ -138,7 +138,7 @@ export function MetricTile({
   accent?: boolean;
 }) {
   return (
-    <div className="border border-[var(--line)] bg-[var(--panel)] px-4 py-5">
+    <div className="rounded-[18px] bg-[var(--panel)] px-4 py-5">
       <div
         className={`font-display text-[24px] font-semibold tracking-[-0.04em] sm:text-[30px] ${
           accent ? "text-accent" : "text-text"
@@ -168,7 +168,7 @@ export function SearchField({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      className="h-10 w-full border border-[var(--line2)] bg-[var(--panel)] px-3.5 text-[14px] text-text outline-none placeholder:text-faint focus:border-accent sm:text-[13px]"
+      className="h-11 w-full rounded-full border border-[var(--line2)] bg-[var(--panel)] px-5 text-[14px] text-text outline-none placeholder:text-faint focus:border-accent sm:text-[13px]"
     />
   );
 }

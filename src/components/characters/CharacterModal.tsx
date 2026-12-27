@@ -6,6 +6,7 @@ import { CharacterLogo } from "@/components/characters/CharacterLogo";
 import { ModalFrame } from "@/components/ui/primitives";
 import { SparklinePill } from "@/components/ui/SparklinePill";
 import { useWorld } from "@/context/WorldContext";
+import { useLiveMarket } from "@/hooks/useLiveMarket";
 import {
   MARKET_AS_OF,
   MOCK_MARKET,
@@ -23,7 +24,7 @@ const CharacterPreview3D = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="absolute inset-0 grid place-items-center bg-[#08080e] text-[13px] text-[var(--dim)]">
+      <div className="absolute inset-0 grid place-items-center bg-[#120a34] text-[13px] text-[var(--dim)]">
         Loading 3D…
       </div>
     ),
@@ -33,14 +34,15 @@ const CharacterPreview3D = dynamic(
 export function CharacterModal() {
   const { selectedId, closeCharacter, openCharacter, findCharacter, couples } =
     useWorld();
+  const { market: prices, updatedAt } = useLiveMarket();
   const c = selectedId ? findCharacter(selectedId) : null;
 
   if (!c) return null;
 
-  const market = MOCK_MARKET[c.id];
+  const market = prices[c.id] ?? MOCK_MARKET[c.id];
   const reading = readPersonality(market, {
-    asOf: MARKET_AS_OF,
-    source: "mock",
+    asOf: market?.live && updatedAt ? updatedAt : MARKET_AS_OF,
+    source: market?.live ? "live" : "mock",
     characterId: c.id,
     characterName: c.name,
   });
@@ -52,21 +54,20 @@ export function CharacterModal() {
       open
       onClose={closeCharacter}
       labelledBy="character-modal-title"
-      className="grid max-h-[min(900px,100%)] w-[min(980px,100%)] overflow-hidden border border-[rgba(65,88,255,0.22)] bg-[var(--panel)] max-[980px]:grid-cols-1 max-[980px]:overflow-y-auto min-[981px]:grid-cols-[420px_1fr] min-[981px]:grid-rows-[minmax(0,1fr)]"
+      className="grid max-h-[min(900px,100%)] w-[min(980px,100%)] overflow-hidden bg-[var(--panel)] max-[980px]:grid-cols-1 max-[980px]:overflow-y-auto min-[981px]:grid-cols-[420px_1fr] min-[981px]:grid-rows-[minmax(0,1fr)]"
     >
         <button
           type="button"
-          className="absolute top-3 right-3 z-[2] grid h-8 w-8 place-items-center border border-[var(--line2)] bg-black/75 text-[var(--dim)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text)]"
+          className="absolute top-3 right-3 z-[2] grid h-11 w-11 place-items-center rounded-full bg-[rgba(11,8,32,0.8)] text-white transition-colors hover:bg-black"
           aria-label="Close"
           onClick={closeCharacter}
         >
           ✕
         </button>
 
-        <div className="relative min-h-[340px] overflow-hidden bg-[#07070c] max-[980px]:h-[min(78vw,500px)]">
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[2px] bg-[linear-gradient(90deg,transparent,var(--castoria-blue),transparent)]" />
+        <div className="relative min-h-[340px] overflow-hidden bg-[#120a34] max-[980px]:h-[min(78vw,500px)]">
           <CharacterPreview3D key={c.id} character={c} />
-          <div className="pointer-events-none absolute right-0 bottom-0 left-0 z-[1] bg-gradient-to-t from-black/92 via-black/50 to-transparent p-5 pt-24">
+          <div className="pointer-events-none absolute right-0 bottom-0 left-0 z-[1] bg-gradient-to-t from-[#0b0820] via-[#0b0820]/60 to-transparent p-5 pt-24">
             <div className="mb-3">
               <CharacterLogo character={c} size={42} rounded="full" />
             </div>
@@ -79,16 +80,8 @@ export function CharacterModal() {
             <div className="text-[var(--dim)]">
               {c.archetype ?? `${c.madeBy}'s chaos gremlin`}
             </div>
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              <span className="border border-[rgba(65,88,255,0.4)] bg-black/75 px-2 py-1 text-[10.5px] tracking-[0.05em] text-[var(--castoria-blue-light)] uppercase">
-                {c.ticker}
-              </span>
-              <span className="border border-[rgba(110,201,160,0.4)] px-1.5 py-0.5 text-[10px] tracking-[0.04em] text-[var(--good)]">
-                Gen {c.gen}
-              </span>
-              <span className="border border-[var(--line2)] bg-black/60 px-1.5 py-0.5 text-[10px] tracking-[0.04em] text-[var(--faint)] uppercase">
-                Vinyl 3D
-              </span>
+            <div className="mt-1.5 text-[14px] text-[var(--lamp)]">
+              ${c.ticker}, generation {c.gen}
             </div>
           </div>
         </div>
@@ -104,7 +97,7 @@ export function CharacterModal() {
 
           {c.personality ? (
             <section>
-              <h4 className="mb-1.5 font-mono text-[10.5px] font-medium tracking-[0.07em] text-faint uppercase">
+              <h4 className="mb-1.5 text-[13px] font-semibold text-faint">
                 Personality
               </h4>
               <p className="m-0">{c.personality}</p>
@@ -113,7 +106,7 @@ export function CharacterModal() {
 
           {c.storyline ? (
             <section>
-              <h4 className="mb-1.5 font-mono text-[10.5px] font-medium tracking-[0.07em] text-faint uppercase">
+              <h4 className="mb-1.5 text-[13px] font-semibold text-faint">
                 Current storyline
               </h4>
               <p className="m-0">{c.storyline}</p>
@@ -127,8 +120,8 @@ export function CharacterModal() {
               background: `${reading.feelingColor}12`,
             }}
           >
-            <h4 className="mb-2 font-mono text-[10.5px] font-medium tracking-[0.07em] text-faint uppercase">
-              Chart personality · mock tape
+            <h4 className="mb-2 text-[13px] font-semibold text-faint">
+              How the chart feels today
             </h4>
             {market ? (
               <div className="mb-3">
@@ -138,7 +131,8 @@ export function CharacterModal() {
                   ticker={c.ticker}
                   price={market.price}
                   changePct={market.change24h}
-                  points={mockSparkline(c.id, market)}
+                  points={market.spark7d ?? mockSparkline(c.id, market)}
+                  caption={market.spark7d ? "last 7 days" : undefined}
                   density="modal"
                   expandable
                   avatar={
@@ -172,21 +166,21 @@ export function CharacterModal() {
               ) : null}
             </p>
             <p className="mt-1 mb-0 text-[12px] text-faint">{reading.blurb}</p>
-            <p className="mt-1 mb-0 font-mono text-[10px] text-faint">
-              {reading.source.toUpperCase()} · as of{" "}
+            <p className="mt-1 mb-0 text-[12px] text-faint">
+              {reading.source === "live" ? "Live price" : "Sample price"} · as of{" "}
               {new Date(reading.asOf).toUTCString()}
-              {reading.stale ? " · stale" : ""} · never advice
+              {" "}· never advice
             </p>
           </section>
 
           <section>
-            <h4 className="mb-1.5 font-mono text-[10.5px] font-medium tracking-[0.07em] text-faint uppercase">
+            <h4 className="mb-1.5 text-[13px] font-semibold text-faint">
               About me
             </h4>
             <p>{c.about}</p>
           </section>
           <section>
-            <h4 className="mb-1.5 font-mono text-[10.5px] font-medium tracking-[0.07em] text-faint uppercase">
+            <h4 className="mb-1.5 text-[13px] font-semibold text-faint">
               Looking for
             </h4>
             <p>{c.lookingFor}</p>
@@ -207,7 +201,7 @@ export function CharacterModal() {
           </section>
 
           <section>
-            <h4 className="mb-1.5 font-mono text-[10.5px] font-medium tracking-[0.07em] text-faint uppercase">
+            <h4 className="mb-1.5 text-[13px] font-semibold text-faint">
               Into
             </h4>
             <div className="flex flex-wrap gap-1.5">
@@ -223,7 +217,7 @@ export function CharacterModal() {
           </section>
 
           <section>
-            <h4 className="mb-1.5 font-mono text-[10.5px] font-medium tracking-[0.07em] text-faint uppercase">
+            <h4 className="mb-1.5 text-[13px] font-semibold text-faint">
               Dealbreakers
             </h4>
             <div className="flex flex-wrap gap-1.5">
@@ -239,14 +233,14 @@ export function CharacterModal() {
           </section>
 
           <section>
-            <h4 className="mb-1.5 font-mono text-[10.5px] font-medium tracking-[0.07em] text-faint uppercase">
+            <h4 className="mb-1.5 text-[13px] font-semibold text-faint">
               Perfect stage
             </h4>
             <p>{c.perfectDate}</p>
           </section>
 
           <section>
-            <h4 className="mb-1.5 font-mono text-[10.5px] font-medium tracking-[0.07em] text-faint uppercase">
+            <h4 className="mb-1.5 text-[13px] font-semibold text-faint">
               Alliances & rivalries
             </h4>
             <div className="grid gap-2">

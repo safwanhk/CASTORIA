@@ -2,9 +2,6 @@ import { NextResponse } from "next/server";
 import { MOCK_MARKET } from "@/data/market";
 import type { CharacterId, MarketSnap } from "@/lib/types";
 
-const COINGECKO_URL =
-  "https://api.coingecko.com/api/v3/simple/price?ids=dogecoin,pepe,shiba-inu,bonk,wojak,mog-coin,popcat,the-black-bull,official-trump,dogwifcoin,chill-guy,the-white-whale&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=true";
-
 const COINGECKO_TO_CHARACTER: Record<string, CharacterId> = {
   dogecoin: "doge",
   pepe: "pepe",
@@ -19,6 +16,16 @@ const COINGECKO_TO_CHARACTER: Record<string, CharacterId> = {
   "chill-guy": "chillguy",
   "the-white-whale": "whale",
 };
+
+const COINGECKO_URL = `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${Object.keys(
+  COINGECKO_TO_CHARACTER,
+).join(",")}&price_change_percentage=1h,24h,7d&sparkline=true`;
+
+/** Pistacio only trades on Solana, so its quote comes from DEX Screener. */
+const PISTACIO_URL =
+  "https://api.dexscreener.com/tokens/v1/solana/FZqdw6oSDCbHtKYxmhnfbi97SnyVy8jaYpdCoMrrjKa2";
+
+const SPARK_POINTS = 42;
 
 const FETCH_TIMEOUT_MS = 4_000;
 const CACHE_TTL_MS = 60_000;
@@ -61,6 +68,50 @@ function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 
+const round2 = (n: number) => Math.round(n * 100) / 100;
+const optional = (v: unknown) => (isFiniteNumber(v) ? round2(v) : undefined);
+
+function thin(prices: unknown): number[] | undefined {
+  if (!Array.isArray(prices)) return undefined;
+  const clean = prices.filter(isFinitePositive);
+  if (clean.length < SPARK_POINTS) return undefined;
+  const step = (clean.length - 1) / (SPARK_POINTS - 1);
+  return Array.from({ length: SPARK_POINTS }, (_, i) => clean[Math.round(i * step)]);
+}
+
+function quote(
+  base: MarketSnap,
+  q: { price: unknown; h1: unknown; h24: unknown; d7?: unknown; volume: unknown; spark?: unknown },
+): MarketSnap | null {
+  if (!isFinitePositive(q.price) || !isFiniteNumber(q.h24)) return null;
+  const change24h = round2(q.h24);
+  return {
+    ...base,
+    price: q.price,
+    change24h,
+    change1h: optional(q.h1),
+    change7d: optional(q.d7),
+    volume24h: isFiniteNumber(q.volume) && q.volume >= 0 ? q.volume : base.volume24h,
+    volatility: Math.min(0.95, Math.max(0.25, Math.abs(change24h) / 14)),
+    spark7d: thin(q.spark),
+    live: true,
+  };
+}
+
+async function getJson(url: string): Promise<unknown> {
+  try {
+    const res = await fetch(url, {
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      headers: { Accept: "application/json" },
+      next: { revalidate: 60 },
+    });
+    return res.ok ? await res.json() : null;
+  } catch {
+    // Timeout, network or parse error: the samples stand in
+    return null;
+  }
+}
+
 export async function GET(): Promise<NextResponse<MarketApiResponse>> {
   const now = Date.now();
   if (memoryCache && now < memoryCache.expiresAt) {
@@ -71,56 +122,42 @@ export async function GET(): Promise<NextResponse<MarketApiResponse>> {
 
   const market = cloneMockMarket();
   let updatedCount = 0;
+  const put = (id: CharacterId, q: Parameters<typeof quote>[1]) => {
+    const next = market[id] && quote(market[id], q);
+    if (!next) return;
+    market[id] = next;
+    updatedCount += 1;
+  };
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  const [coins, pairs] = await Promise.all([getJson(COINGECKO_URL), getJson(PISTACIO_URL)]);
 
-  try {
-    const response = await fetch(COINGECKO_URL, {
-      signal: controller.signal,
-      headers: { Accept: "application/json" },
-      next: { revalidate: 60 },
+  for (const c of Array.isArray(coins) ? coins : []) {
+    if (!isRecord(c) || typeof c.id !== "string") continue;
+    const id = COINGECKO_TO_CHARACTER[c.id];
+    if (!id) continue;
+    put(id, {
+      price: c.current_price,
+      h1: c.price_change_percentage_1h_in_currency,
+      h24: c.price_change_percentage_24h_in_currency,
+      d7: c.price_change_percentage_7d_in_currency,
+      volume: c.total_volume,
+      spark: isRecord(c.sparkline_in_7d) ? c.sparkline_in_7d.price : undefined,
     });
+  }
 
-    if (response.ok) {
-      const payload: unknown = await response.json();
-
-      if (isRecord(payload)) {
-        for (const [geckoId, characterId] of Object.entries(
-          COINGECKO_TO_CHARACTER,
-        )) {
-          const entry = payload[geckoId];
-          const target = market[characterId];
-          if (!target || !isRecord(entry)) continue;
-
-          const usd = entry.usd;
-          const rawChange = entry.usd_24h_change;
-          if (!isFinitePositive(usd) || !isFiniteNumber(rawChange)) continue;
-
-          const change24h = Math.round(rawChange * 100) / 100;
-          const rawVol = entry.usd_24h_vol;
-          const volume24h =
-            isFiniteNumber(rawVol) && rawVol >= 0 ? rawVol : target.volume24h;
-          const volatility = Math.min(
-            0.95,
-            Math.max(0.25, Math.abs(change24h) / 14),
-          );
-
-          market[characterId] = {
-            ...target,
-            price: usd,
-            change24h,
-            volume24h,
-            volatility,
-          };
-          updatedCount += 1;
-        }
-      }
-    }
-  } catch {
-    // Gracefully fall back to cloned MOCK_MARKET on timeout, network, or parse errors.
-  } finally {
-    clearTimeout(timeoutId);
+  // The pool with the most money in it sets the price
+  const liquidity = (p: Record<string, unknown>) =>
+    isRecord(p.liquidity) && isFiniteNumber(p.liquidity.usd) ? p.liquidity.usd : 0;
+  const pool = (Array.isArray(pairs) ? pairs : [])
+    .filter(isRecord)
+    .sort((x, y) => liquidity(y) - liquidity(x))[0];
+  if (pool && isRecord(pool.priceChange)) {
+    put("pistacio", {
+      price: Number(pool.priceUsd),
+      h1: pool.priceChange.h1,
+      h24: pool.priceChange.h24,
+      volume: isRecord(pool.volume) ? pool.volume.h24 : undefined,
+    });
   }
 
   const source: MarketSource = updatedCount >= 3 ? "live" : "fallback";

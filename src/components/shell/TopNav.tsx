@@ -21,10 +21,8 @@ function useHydrated() {
 }
 
 export function TopNav({
-  compact = false,
   overlay = false,
 }: {
-  compact?: boolean;
   /** Float over the page: clear at the top, solid once you scroll */
   overlay?: boolean;
 }) {
@@ -53,6 +51,7 @@ export function TopNav({
   ];
 
   const menuLinks = [
+    { href: "/couples", label: s.navCouples },
     { href: "/community", label: s.navCommunity },
     { href: "/news", label: s.navNews },
     { href: "/rules", label: s.navRules },
@@ -65,8 +64,6 @@ export function TopNav({
     if (href === "/") return pathname === "/";
     return pathname === href || Boolean(pathname?.startsWith(href + "/"));
   };
-
-  const onVilla = ready && Boolean(pathname?.startsWith("/villa"));
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -92,8 +89,8 @@ export function TopNav({
         clear
           ? "border-transparent bg-transparent"
           : overlay
-            ? "border-white/10 bg-[rgba(9,6,26,0.86)] backdrop-blur-md"
-            : "border-[var(--line)] bg-[rgba(5,5,8,0.94)] shadow-[0_1px_0_rgba(60,60,250,0.14)] backdrop-blur-md"
+            ? "border-white/10 bg-[rgba(9,6,26,0.94)]"
+            : "border-[var(--line)] bg-[#0b0820]"
       }`}
       style={{ height: "var(--top)" }}
     >
@@ -109,8 +106,7 @@ export function TopNav({
         </span>
       </Link>
 
-      {!compact && (
-        <nav
+      <nav
           className="flex min-w-0 shrink items-center gap-1 overflow-x-auto max-[820px]:hidden"
           aria-label="Primary"
         >
@@ -132,33 +128,9 @@ export function TopNav({
               </Link>
             );
           })}
-        </nav>
-      )}
+      </nav>
 
-      {compact && (
-        <nav className="flex items-center gap-4" aria-label="Primary">
-          <Link
-            href="/building"
-            className="text-[13px] text-[var(--faint)] hover:text-[var(--dim)]"
-          >
-            {s.navBuilding ?? "Floors"}
-          </Link>
-          <Link
-            href="/villa"
-            onClick={() => setMenuOpen(false)}
-            className={`text-[13px] transition-all duration-[var(--dur-fast)] ${
-              onVilla
-                ? "rounded-full bg-white/10 px-3 py-1 font-medium text-white"
-                : "text-[var(--faint)] hover:text-[var(--dim)]"
-            }`}
-          >
-            {s.navVilla}
-          </Link>
-        </nav>
-      )}
-
-      {!compact && (
-        <div className="ml-auto flex items-center gap-4">
+      <div className="ml-auto flex items-center gap-4">
           {liveDates.length > 0 ? (
             <Link href="/news" className="broadcast-live" title="Breaking news">
               <span
@@ -180,11 +152,7 @@ export function TopNav({
 
           <Link
             href="/enter"
-            className={`hidden h-9 items-center rounded-full px-5 text-[14px] font-medium transition-colors sm:inline-flex ${
-              overlay
-                ? "border border-white/35 text-white hover:border-white"
-                : "bg-[var(--accent)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
-            }`}
+            className="hidden h-9 items-center rounded-full border border-white/35 px-5 text-[14px] font-medium text-white transition-colors hover:border-white sm:inline-flex"
           >
             {s.navEnter}
           </Link>
@@ -223,14 +191,7 @@ export function TopNav({
               </div>
             ) : null}
           </div>
-        </div>
-      )}
-
-      {compact && (
-        <div className="ml-auto flex items-center gap-3">
-          <MusicMuteButton />
-        </div>
-      )}
+      </div>
     </header>
   );
 }

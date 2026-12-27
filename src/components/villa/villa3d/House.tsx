@@ -3,7 +3,8 @@
 /* InstancedMesh matrix updates are intentional in the villa scene. */
 /* eslint-disable react-hooks/immutability */
 
-import { Billboard, Text } from "@react-three/drei";
+import { Billboard } from "@react-three/drei";
+import { Text } from "@/components/villa/villa3d/SignText";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useMemo, useRef, type MutableRefObject } from "react";
 import * as THREE from "three";

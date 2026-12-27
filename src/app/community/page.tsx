@@ -75,14 +75,13 @@ export default function CommunityPage() {
     <div className="page-shell">
       <PageHeader
         title={world.site.navCommunity}
-        blurb="Community chaos in the same visual language. Votes update the live world."
+        blurb="Vote on the house drama, then come and watch it happen."
+        cast={["bonk", "popcat", "mog"]}
       />
 
-      <div className="page-max grid gap-10 lg:grid-cols-2">
+      <div className="page-max grid gap-14 lg:grid-cols-[1.25fr_1fr]">
         <section>
-          <h2 className="mb-3 text-[14px] font-bold text-[var(--dim)]">
-            Community polls
-          </h2>
+          <h2 className="page-h2">Cast your vote</h2>
           {world.polls.length === 0 ? (
             <EmptyState title="No polls open" body="Check back after soft launch." />
           ) : (
@@ -90,10 +89,10 @@ export default function CommunityPage() {
               {world.polls.map((p) => (
                 <div
                   key={p.id}
-                  className="border border-[var(--line)] bg-[var(--panel)] p-5"
+                  className="tile p-6 sm:p-7"
                 >
-                  <div className="text-[16px] font-bold">{p.question}</div>
-                  <div className="mt-1 text-[12px] font-semibold text-[var(--faint)]">
+                  <h3 className="font-display m-0 text-[1.35rem] leading-[1.2] font-bold text-balance">{p.question}</h3>
+                  <div className="mt-2 text-[14px] text-[var(--faint)]">
                     Closes {p.closesAt}
                   </div>
                   <div className="mt-4 grid gap-2">
@@ -108,19 +107,19 @@ export default function CommunityPage() {
                           type="button"
                           disabled={Boolean(votes[p.id])}
                           onClick={() => castVote(p.id, o.id)}
-                          className={`relative overflow-hidden border border-[var(--line2)] px-3 py-2.5 text-left transition-colors ${
+                          className={`relative min-h-[52px] overflow-hidden rounded-[18px] border px-5 text-left transition-colors ${
                             mine
-                              ? "border-[var(--accent)] bg-[var(--accent-soft)]"
-                              : "bg-[var(--elevated)] hover:bg-[var(--panel2)]"
+                              ? "border-[var(--lamp)] bg-[var(--elevated)]"
+                              : "border-transparent bg-[var(--elevated)] enabled:hover:border-[var(--line2)]"
                           }`}
                         >
                           <span
-                            className="absolute inset-y-0 left-0 bg-[var(--accent)]/20"
+                            className={`absolute inset-y-0 left-0 transition-[width] duration-500 ${mine ? "bg-[var(--lamp)]/35" : "bg-[var(--accent)]/25"}`}
                             style={{ width: `${pct}%` }}
                           />
-                          <span className="relative flex justify-between gap-3 text-[13px] font-semibold">
+                          <span className="relative flex justify-between gap-3 text-[15px] font-semibold">
                             <span>{o.label}</span>
-                            <span className="tabular-nums text-[var(--dim)]">
+                            <span className="text-[var(--dim)]">
                               {pct}%
                             </span>
                           </span>
@@ -135,23 +134,20 @@ export default function CommunityPage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-[14px] font-bold text-[var(--dim)]">
-            Upcoming events
-          </h2>
+          <h2 className="page-h2">Coming up</h2>
           {world.events.length === 0 ? (
             <EmptyState title="No events scheduled" />
           ) : (
-            <div className="grid gap-3">
+            <div className="grid">
               {world.events.map((e) => (
                 <article
                   key={e.id}
-                  className="border border-[var(--line)] bg-[var(--panel)] p-5"
+                  className="border-t border-[var(--line2)] py-6"
                 >
-                  <div className="text-[12px] font-medium text-[var(--accent)]">
-                    {e.when} · {e.where}
-                  </div>
-                  <h3 className="mt-1 mb-0 text-[17px] font-bold">{e.title}</h3>
-                  <p className="mt-2 mb-0 text-[var(--dim)]">{e.blurb}</p>
+                  <p className="m-0 text-[15px] font-semibold text-[var(--lamp)]">{e.when}</p>
+                  <h3 className="font-display mt-2 mb-0 text-[1.35rem] font-bold">{e.title}</h3>
+                  <p className="mt-1 mb-0 text-[14px] text-[var(--faint)]">{e.where}</p>
+                  <p className="mt-3 mb-0 text-[15px] text-[var(--dim)]">{e.blurb}</p>
                 </article>
               ))}
             </div>

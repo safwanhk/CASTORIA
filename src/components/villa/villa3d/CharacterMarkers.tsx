@@ -2,7 +2,8 @@
 
 /* Agent positions are mutated each frame on purpose. */
 
-import { Billboard, Html, Text } from "@react-three/drei";
+import { Billboard, Html } from "@react-three/drei";
+import { Text } from "@/components/villa/villa3d/SignText";
 import { useFrame } from "@react-three/fiber";
 import {
   startTransition,
@@ -14,11 +15,7 @@ import {
 import * as THREE from "three";
 import { useTalkOptional } from "@/context/TalkContext";
 import { useWorld } from "@/context/WorldContext";
-import {
-  MARKET_AS_OF,
-  MOCK_MARKET,
-  readPersonality,
-} from "@/data/market";
+import { currentReading } from "@/data/market";
 import { BUILDING } from "@/data/venues";
 import { castBanterLine, noticeLine } from "@/lib/proximityTalk";
 import type { Character, CharacterId, LiveDate, VillaRoom } from "@/lib/types";
@@ -275,12 +272,7 @@ function pairKey(a: string, b: string) {
 }
 
 function chartReading(c: Character) {
-  return readPersonality(MOCK_MARKET[c.id], {
-    asOf: MARKET_AS_OF,
-    source: "mock",
-    characterId: c.id,
-    characterName: c.name,
-  });
+  return currentReading(c.id, c.name);
 }
 
 function interactionLine(

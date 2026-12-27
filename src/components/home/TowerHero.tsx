@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useEffect, useRef } from "react";
+import { HeroName } from "@/components/home/HeroName";
 import type { HomeContent } from "@/lib/homeContent";
 
 /** The tower floats in front of its own name, and its lights come on. */
@@ -42,7 +43,7 @@ export function TowerHero({ hero }: { hero: HomeContent["hero"] }) {
     >
       <div className="hero__stars" aria-hidden />
       <motion.div className="hero__name" style={reduce ? undefined : { y: nameY }}>
-        <h1>{hero.title}</h1>
+        <HeroName title={hero.title} />
       </motion.div>
 
       <motion.div

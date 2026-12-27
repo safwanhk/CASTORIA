@@ -2,7 +2,8 @@
 
 import { Suspense, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Billboard, Text, useGLTF } from "@react-three/drei";
+import { Billboard, useGLTF } from "@react-three/drei";
+import { Text } from "@/components/villa/villa3d/SignText";
 import * as THREE from "three";
 import { BUILDING, VENUES, wx } from "@/data/venues";
 import { CharacterMarkers } from "@/components/villa/villa3d/CharacterMarkers";

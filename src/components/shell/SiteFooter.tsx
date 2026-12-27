@@ -3,7 +3,12 @@ import Link from "next/link";
 
 const FOOTER_LINKS = [
   { href: "/building", label: "Floors" },
+  { href: "/villa", label: "The Villa" },
   { href: "/characters", label: "Characters" },
+  { href: "/clash", label: "Coin Clash" },
+  { href: "/couples", label: "Alliances" },
+  { href: "/news", label: "News" },
+  { href: "/community", label: "Community" },
   { href: "/rules", label: "Studio" },
   { href: "/enter", label: "Enter" },
 ] as const;

@@ -16,6 +16,7 @@ import {
   mockSparkline,
   readPersonality,
 } from "@/data/market";
+import { useLiveMarket } from "@/hooks/useLiveMarket";
 import { patchWorld } from "@/lib/worldState";
 import type { FeedEvent, FeedKind, LiveDate } from "@/lib/types";
 
@@ -163,11 +164,11 @@ function ActionButton({
         e.stopPropagation();
         onClick?.();
       }}
-      className="group/action flex min-w-0 flex-1 items-center gap-1 text-left"
+      className="group/action flex shrink-0 items-center text-left"
       style={{ color: active ? color : X.muted }}
     >
       <span
-        className="grid h-[34px] w-[34px] place-items-center rounded-full transition-colors"
+        className="grid h-[34px] w-[30px] shrink-0 place-items-center rounded-full transition-colors"
         style={{}}
         onMouseEnter={(e) => {
           e.currentTarget.style.background = `${color}22`;
@@ -182,7 +183,7 @@ function ActionButton({
       </span>
       {count != null && count > 0 ? (
         <span
-          className="text-[13px] tabular-nums leading-none transition-colors"
+          className="text-[11.5px] leading-none transition-colors"
           style={{ color: active ? color : undefined }}
         >
           {formatCount(count)}
@@ -208,14 +209,15 @@ function TweetCard({
   onOpenCharacter: (id: string) => void;
 }) {
   const { findCharacter } = useWorld();
+  const { market, updatedAt } = useLiveMarket();
   const from = findCharacter(ev.from);
   const to = ev.to ? findCharacter(ev.to) : null;
   if (!from) return null;
 
-  const snap = MOCK_MARKET[from.id];
+  const snap = market[from.id] ?? MOCK_MARKET[from.id];
   const vibe = readPersonality(snap, {
-    asOf: MARKET_AS_OF,
-    source: "mock",
+    asOf: snap?.live && updatedAt ? updatedAt : MARKET_AS_OF,
+    source: snap?.live ? "live" : "mock",
     characterId: from.id,
     characterName: from.name,
   });
@@ -278,7 +280,7 @@ function TweetCard({
           </button>
           <span style={{ color: X.muted }}>·</span>
           <span
-            className="shrink-0 text-[15px] tabular-nums"
+            className="shrink-0 text-[15px]"
             style={{ color: X.muted }}
           >
             {ev.at}
@@ -337,7 +339,8 @@ function TweetCard({
               ticker={from.ticker}
               price={snap.price}
               changePct={snap.change24h}
-              points={mockSparkline(from.id, snap)}
+              points={snap?.spark7d ?? mockSparkline(from.id, snap)}
+              caption={snap?.spark7d ? "last 7 days" : undefined}
               density="feed"
               expandable
               avatar={

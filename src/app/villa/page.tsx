@@ -141,7 +141,7 @@ export default function VillaPage() {
                 }`}
               >
                 <span
-                  className="font-mono text-[10px] font-semibold tabular-nums"
+                  className="font-mono text-[10px] font-semibold"
                   style={{ color: active ? floor.accent : undefined }}
                 >
                   {floor.code}
@@ -241,7 +241,7 @@ export default function VillaPage() {
                 key={c.id}
                 type="button"
                 onClick={() => openCharacter(c.id)}
-                className="inline-flex shrink-0 items-center gap-2 rounded-md border border-white/[0.06] bg-white/[0.025] px-2.5 py-1 text-[11.5px] tabular-nums transition-colors hover:border-[rgba(139,147,255,0.45)] hover:bg-white/[0.07]"
+                className="inline-flex shrink-0 items-center gap-2 rounded-md border border-white/[0.06] bg-white/[0.025] px-2.5 py-1 text-[11.5px] transition-colors hover:border-[rgba(139,147,255,0.45)] hover:bg-white/[0.07]"
               >
                 <span className="font-semibold tracking-[-0.01em] text-[var(--text)]">
                   ${c.ticker}

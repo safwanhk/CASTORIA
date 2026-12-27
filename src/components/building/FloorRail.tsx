@@ -15,6 +15,8 @@ function floorActive(pathname: string | null, id: FloorId, href: string) {
   if (!pathname) return false;
   if (pathname === `/building/walk/${id}`) return true;
   if (href === "/") return pathname === "/";
+  // Every floor lives under /building, so the lobby only matches exactly
+  if (id === "lobby") return pathname === href;
   return pathname === href || pathname.startsWith(href + "/");
 }
 
@@ -57,7 +59,7 @@ export function FloorRail({ compact = false }: { compact?: boolean }) {
   return (
     <nav
       aria-label="Building floors"
-      className={`flex gap-1.5 overflow-x-auto ${compact ? "pb-1" : "pb-2"}`}
+      className={`flex max-w-full gap-1.5 ${compact ? "overflow-x-auto pb-1" : "flex-wrap"}`}
     >
       {FLOORS.map((f) => {
         const on = floorActive(pathname, f.id, f.href);
@@ -70,15 +72,15 @@ export function FloorRail({ compact = false }: { compact?: boolean }) {
             className={`building-rail-chip shrink-0 px-1.5 py-1 transition-colors ${
               on
                 ? "text-[var(--text)]"
-                : "text-[var(--faint)] hover:text-[var(--dim)]"
+                : "text-[var(--dim)] hover:text-[var(--text)]"
             } ${zoomingHere ? "building-rail-chip--zoom text-[var(--accent)]" : ""}`}
           >
-            <div className="text-[10px] tabular-nums opacity-70">
+            <div className="text-[12px] opacity-70">
               {f.index}
               {zoomingHere ? " enter" : ""}
             </div>
             <div
-              className={`whitespace-nowrap text-[12px] ${on ? "font-medium" : "font-normal"}`}
+              className={`whitespace-nowrap text-[14px] ${on ? "font-medium" : "font-normal"}`}
             >
               {f.name}
             </div>

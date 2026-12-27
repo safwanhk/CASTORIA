@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* Orbitron slashes every zero, so $0.0000038 looks crossed out. This is the
+   same font holding one character: a zero drawn with its own capital O. */
+@font-face {
+  font-family: "Castoria Zero";
+  src: url("/fonts/castoria-zero.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+  unicode-range: U+30;
+}
+
 :root {
   /* -- CASTORIA brand -- blue cube identity */
   --castoria-blue: #3c3cfa;
@@ -13,25 +23,26 @@
   --castoria-grey-soft: #c4c4d6;
 
   /* Surfaces, deep charcoal, architectural */
-  --bg: var(--castoria-black);
-  --panel: #0c0c14;
-  --panel2: #12121c;
-  --elevated: #08080e;
-  --line: #1a1a28;
-  --line2: #2a2a3e;
+  --bg: #0b0820;
+  --panel: #160e3d;
+  --panel2: #20164f;
+  --elevated: #100a2c;
+  --line: rgba(170, 155, 255, 0.16);
+  --line2: rgba(170, 155, 255, 0.32);
   --ink: #000000;
   --text: var(--castoria-white);
-  --dim: var(--castoria-grey-soft);
-  --faint: var(--castoria-grey);
+  --dim: #cbc5ea;
+  --faint: #a29bc9;
 
   /* Brand */
-  --accent: var(--castoria-blue);
-  --accent-hover: var(--castoria-blue-light);
-  --accent-soft: var(--castoria-blue-mist);
-  --accent-ink: var(--castoria-white);
+  --accent: #95a4ff;
+  --accent-hover: #b6c0ff;
+  --accent-soft: rgba(149, 164, 255, 0.18);
+  --accent-ink: #0d0830;
+  --lamp: #ffa36b;
   --good: #6ec9a0;
-  --gold: var(--castoria-blue-light);
-  --danger: #ff5a5a;
+  --gold: var(--lamp);
+  --danger: #ff7a7a;
 
   /* Named aliases (legacy components) */
   --pool-night: var(--bg);
@@ -55,13 +66,14 @@
   --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.55);
 
   /* Radii, architectural restraint */
-  --radius-chip: 2px;
-  --radius-panel: 4px;
+  --radius-chip: 999px;
+  --radius-panel: 22px;
+  --radius-tile: 28px;
   --radius-avatar: 9999px;
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 6px;
-  --radius-xl: 8px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
 
   /* Spacing scale */
   --space-1: 4px;
@@ -78,11 +90,11 @@
   --top: 64px;
 
   /* Type */
-  --font-display: var(--font-syne), var(--font-hanken), system-ui, sans-serif;
-  --font-sans: var(--font-hanken), system-ui, sans-serif;
-  --font-serif: var(--font-newsreader), Georgia, serif;
-  --font-mono: var(--font-hanken), system-ui, sans-serif;
-  --font-hand: var(--font-newsreader), Georgia, serif;
+  --font-display: "Castoria Zero", var(--font-orbitron), system-ui, sans-serif;
+  --font-sans: "Castoria Zero", var(--font-orbitron), system-ui, sans-serif;
+  --font-serif: "Castoria Zero", var(--font-orbitron), system-ui, sans-serif;
+  --font-mono: "Castoria Zero", var(--font-orbitron), system-ui, sans-serif;
+  --font-hand: "Castoria Zero", var(--font-orbitron), system-ui, sans-serif;
   --sans: var(--font-sans);
   --mono: var(--font-sans);
   --hand: var(--font-serif);
@@ -125,11 +137,11 @@
   --color-accent: var(--accent);
   --color-good: var(--good);
   --color-gold: var(--gold);
-  --font-sans: var(--font-hanken), system-ui, sans-serif;
-  --font-mono: var(--font-hanken), system-ui, sans-serif;
-  --font-hand: var(--font-hanken), system-ui, sans-serif;
-  --font-display: var(--font-syne), var(--font-hanken), system-ui, sans-serif;
-  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-sans: "Castoria Zero", var(--font-orbitron), system-ui, sans-serif;
+  --font-mono: "Castoria Zero", var(--font-orbitron), system-ui, sans-serif;
+  --font-hand: "Castoria Zero", var(--font-orbitron), system-ui, sans-serif;
+  --font-display: "Castoria Zero", var(--font-orbitron), system-ui, sans-serif;
+  --font-serif: "Castoria Zero", var(--font-orbitron), system-ui, sans-serif;
 }
 
 * {
@@ -143,18 +155,13 @@ body {
 
 body {
   margin: 0;
-  background:
-    radial-gradient(
-      ellipse 70% 50% at 50% -20%,
-      rgba(60, 60, 250, 0.1),
-      transparent 55%
-    ),
-    var(--bg);
+  background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
   font-size: var(--text-14);
   line-height: 1.55;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  word-spacing: 0.08em;
   -webkit-font-smoothing: antialiased;
   overflow: auto;
 }
@@ -198,7 +205,6 @@ select:focus-visible {
 .mono,
 .font-mono {
   font-family: var(--font-sans);
-  font-variant-numeric: tabular-nums;
 }
 
 .label {
@@ -212,18 +218,6 @@ select:focus-visible {
 
 .font-hand {
   font-family: var(--font-serif);
-}
-
-.page-shell {
-  height: 100%;
-  overflow-y: auto;
-  padding: var(--space-7) var(--space-6) var(--space-9);
-}
-
-@media (max-width: 980px) {
-  .page-shell {
-    padding: var(--space-5) var(--space-4) var(--space-8);
-  }
 }
 
 .page-max {

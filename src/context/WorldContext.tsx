@@ -15,7 +15,9 @@ import {
   nextMockFeedEvent,
   nextMockReply,
 } from "@/data/feed";
+import { useLiveMarket } from "@/hooks/useLiveMarket";
 import { utcHM } from "@/lib/format";
+import { buildMoodSeedFeed } from "@/lib/moodFeed";
 import {
   createStartWorld,
   getWorld,
@@ -185,6 +187,17 @@ export function WorldProvider({
     return () => clearInterval(t);
   }, [world.feedDrip]);
 
+  // The opening confessionals quote prices, so they are rewritten when real ones land
+  const { source, updatedAt } = useLiveMarket();
+  const feed = useMemo(() => {
+    if (source !== "live" || !updatedAt) return world.feed;
+    const fresh = new Map(buildMoodSeedFeed(world.characters).map((e) => [e.id, e.text]));
+    return world.feed.map((e) => {
+      const text = fresh.get(e.id);
+      return text ? { ...e, text } : e;
+    });
+  }, [world.feed, world.characters, source, updatedAt]);
+
   const updateWorld = useCallback((next: WorldState) => {
     setWorld(next);
   }, []);
@@ -258,7 +271,7 @@ export function WorldProvider({
       resetToSeed,
       characters: world.characters,
       couples: world.couples,
-      feed: world.feed,
+      feed,
       liveDates: world.liveDates,
       episodes: world.episodes,
       zone,
@@ -280,6 +293,7 @@ export function WorldProvider({
     }),
     [
       world,
+      feed,
       updateWorld,
       patch,
       resetToSeed,

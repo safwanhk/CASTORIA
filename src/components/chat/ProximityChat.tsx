@@ -48,7 +48,7 @@ export function ProximityChat() {
               <button
                 type="button"
                 onClick={() => talk.openTalk(nearby.id)}
-                className="rounded-[8px] bg-[var(--accent)] px-3 py-1.5 text-[12px] font-medium text-[var(--castoria-white)] hover:bg-[var(--accent-hover)]"
+                className="rounded-[8px] bg-[var(--accent)] px-3 py-1.5 text-[12px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
               >
                 Talk
               </button>
@@ -96,7 +96,7 @@ export function ProximityChat() {
             key={m.id}
             className={`max-w-[92%] text-[13px] leading-relaxed ${
               m.from === "you"
-                ? "ml-auto rounded-[12px] bg-[var(--accent)] px-3 py-1.5 text-[var(--castoria-white)]"
+                ? "ml-auto rounded-[12px] bg-[var(--accent)] px-3 py-1.5 text-[var(--accent-ink)]"
                 : "rounded-[12px] border border-[var(--line)] bg-[var(--panel2)] px-3 py-1.5 font-serif text-[var(--dim)]"
             }`}
           >
@@ -130,7 +130,7 @@ export function ProximityChat() {
         <button
           type="submit"
           disabled={!draft.trim()}
-          className="rounded-[8px] bg-[var(--accent)] px-3.5 py-2 text-[13px] font-medium text-[var(--castoria-white)] disabled:opacity-40"
+          className="rounded-[8px] bg-[var(--accent)] px-3.5 py-2 text-[13px] font-medium text-[var(--accent-ink)] disabled:opacity-40"
         >
           Send
         </button>

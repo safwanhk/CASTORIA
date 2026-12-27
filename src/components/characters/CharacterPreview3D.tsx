@@ -2,9 +2,10 @@
 
 import { ContactShadows, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { CastModel, hasCastModel } from "@/components/characters/CastModel";
+import { CastFigureImage } from "@/components/home/CastFigureImage";
 import { LogoBall } from "@/components/villa/villa3d/characters/LogoBall";
 import {
   champagneGold,
@@ -40,13 +41,10 @@ const PARTICLE_MAT = new THREE.MeshBasicMaterial({
 const _dummy = new THREE.Object3D();
 const _gold = new THREE.Color("#FFD166");
 
-function PreviewFallback() {
-  return (
-    <mesh position={[0, 0.68, 0]}>
-      <sphereGeometry args={[0.35, 24, 18]} />
-      <meshStandardMaterial color="#181a2c" roughness={0.35} metalness={0.4} />
-    </mesh>
-  );
+/** Mounts with the model, so its picture can step aside. */
+function Arrived({ onArrive }: { onArrive: () => void }) {
+  useEffect(onArrive, [onArrive]);
+  return null;
 }
 
 function MuseumPlinth({ accentColor }: { accentColor: string }) {
@@ -200,12 +198,14 @@ export function CharacterPreview3D({ character }: { character: Character }) {
   const accentColor = character.color || "#8b93ff";
   // Matte fur and cloth need far less light than the polished coin figures
   const modelled = hasCastModel(character.id);
+  const [arrived, setArrived] = useState(false);
+  const onArrive = useCallback(() => setArrived(true), []);
 
   return (
     <div
       className="absolute inset-0"
       style={{
-        background: `radial-gradient(ellipse at 50% 24%, ${accentColor}33, transparent 54%), radial-gradient(ellipse at 20% 85%, rgba(60, 60, 250, 0.2), transparent 46%), #050508`,
+        background: `radial-gradient(ellipse at 50% 24%, ${accentColor}33, transparent 54%), #120a34`,
       }}
     >
       <Canvas
@@ -222,7 +222,7 @@ export function CharacterPreview3D({ character }: { character: Character }) {
           gl.outputColorSpace = THREE.SRGBColorSpace;
         }}
       >
-        <color attach="background" args={["#050508"]} />
+        <color attach="background" args={["#120a34"]} />
 
         {/* Museum 3-Point + Color-Matched Backlight Rim Studio Rig */}
         <ambientLight intensity={0.22} />
@@ -244,7 +244,8 @@ export function CharacterPreview3D({ character }: { character: Character }) {
           color={accentColor}
         />
 
-        <Suspense fallback={<PreviewFallback />}>
+        <Suspense fallback={null}>
+          <Arrived onArrive={onArrive} />
           <MuseumPlinth accentColor={accentColor} />
           <group position={[0, 0.062, 0]} scale={0.7}>
             {modelled ? (
@@ -282,18 +283,16 @@ export function CharacterPreview3D({ character }: { character: Character }) {
         />
       </Canvas>
 
-      {/* Sleek Glassmorphic Museum Plaque Pill */}
-      <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 rounded-full border border-white/12 bg-[rgba(7,8,16,0.78)] px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] text-[#d6daf5] uppercase backdrop-blur-xl shadow-[0_10px_28px_rgba(0,0,0,0.55)]">
-        <span
-          className="h-1.5 w-1.5 rounded-full"
-          style={{
-            backgroundColor: accentColor,
-            boxShadow: `0 0 8px ${accentColor}`,
-          }}
-          aria-hidden
-        />
-        <span>{`EDITION 01 · ${character.ticker} · DRAG TO INSPECT`}</span>
+      <div
+        className="pointer-events-none absolute inset-0 grid place-items-center bg-[#120a34] pb-16 transition-opacity duration-200 [&_img]:h-[68%] [&_img]:w-auto"
+        style={{ opacity: arrived ? 0 : 1 }}
+        aria-hidden
+      >
+        <CastFigureImage character={character} />
       </div>
+      <p className="pointer-events-none absolute top-4 left-5 m-0 text-[13px] text-[#dcd6f7]">
+        {arrived ? "Drag to turn" : "Loading 3D"}
+      </p>
     </div>
   );
 }

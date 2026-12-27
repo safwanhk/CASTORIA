@@ -1,6 +1,6 @@
 "use client";
 
-import { Text } from "@react-three/drei";
+import { Text } from "@/components/villa/villa3d/SignText";
 import { useMemo } from "react";
 import * as THREE from "three";
 import { BUILDING } from "@/data/venues";

@@ -382,7 +382,7 @@ export function AdminShell() {
           <button
             type="submit"
             disabled={busy}
-            className="mt-4 h-11 w-full rounded-[12px] bg-accent text-[14px] font-semibold text-[#ffffff] transition-colors hover:bg-[#4158FF] disabled:opacity-50"
+            className="mt-4 h-11 w-full rounded-[12px] bg-accent text-[14px] font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[#4158FF] disabled:opacity-50"
           >
             {busy ? "Checking…" : "Unlock"}
           </button>
@@ -511,7 +511,7 @@ export function AdminShell() {
                 type="button"
                 onClick={save}
                 disabled={!dirty || saving}
-                className="rounded-[11px] bg-accent px-4 py-2 text-[12px] font-semibold text-[#ffffff] shadow-[0_8px_24px_rgba(60,60,250,0.25)] transition-colors hover:bg-[#4158FF] disabled:opacity-30 disabled:shadow-none"
+                className="rounded-[11px] bg-accent px-4 py-2 text-[12px] font-semibold text-[var(--accent-ink)] shadow-[0_8px_24px_rgba(60,60,250,0.25)] transition-colors hover:bg-[#4158FF] disabled:opacity-30 disabled:shadow-none"
               >
                 {saving ? "Publishing…" : "Publish"}
               </button>
@@ -522,7 +522,7 @@ export function AdminShell() {
               type="button"
               onClick={save}
               disabled={!dirty || saving}
-              className="rounded-[11px] bg-accent px-3.5 py-2 text-[12px] font-semibold text-[#ffffff] disabled:opacity-30 md:hidden"
+              className="rounded-[11px] bg-accent px-3.5 py-2 text-[12px] font-semibold text-[var(--accent-ink)] disabled:opacity-30 md:hidden"
             >
               {saving ? "Publishing…" : "Publish"}
             </button>

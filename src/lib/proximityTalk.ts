@@ -1,4 +1,4 @@
-import { MARKET_AS_OF, MOCK_MARKET, readPersonality } from "@/data/market";
+import { currentReading } from "@/data/market";
 import type { Character } from "@/lib/types";
 
 function hash(s: string) {
@@ -8,12 +8,7 @@ function hash(s: string) {
 }
 
 function vibe(c: Character) {
-  return readPersonality(MOCK_MARKET[c.id], {
-    asOf: MARKET_AS_OF,
-    source: "mock",
-    characterId: c.id,
-    characterName: c.name,
-  });
+  return currentReading(c.id, c.name);
 }
 
 /** Spoken when the cast member first notices the visitor. */

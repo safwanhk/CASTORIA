@@ -2,6 +2,7 @@
  * MOCK MARKET DATA, fictional entertainment only.
  * Numbers feed the personality engine as vibe garnish, never advice.
  */
+import { readPersonality } from "@/lib/personality";
 import type { CharacterId, MarketSnap } from "@/lib/types";
 
 export {
@@ -145,4 +146,26 @@ export function mockSparkline(
   }
   pts.push(Math.max(10, end));
   return pts;
+}
+
+/** Latest prices for code outside React: the samples until real ones arrive. */
+let current: { market: Record<CharacterId, MarketSnap>; asOf: string } = {
+  market: MOCK_MARKET,
+  asOf: MARKET_AS_OF,
+};
+
+/** Browser only: called whenever the live prices are fetched. */
+export function setCurrentMarket(market: Record<CharacterId, MarketSnap>, asOf: string) {
+  current = { market, asOf };
+}
+
+/** How a character feels about their chart right now. */
+export function currentReading(id: CharacterId, name: string) {
+  const snap = current.market[id] ?? MOCK_MARKET[id];
+  return readPersonality(snap, {
+    asOf: snap?.live ? current.asOf : MARKET_AS_OF,
+    source: snap?.live ? "live" : "mock",
+    characterId: id,
+    characterName: name,
+  });
 }

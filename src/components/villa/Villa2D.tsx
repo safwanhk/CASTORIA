@@ -661,7 +661,7 @@ function ResidentSticker({
         <BeanSprite character={character} size={56} />
         {onDate ? (
           <span
-            className="absolute -top-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full bg-[var(--accent)] text-[10px] font-semibold text-white"
+            className="absolute -top-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full bg-[var(--accent)] text-[10px] font-semibold text-[var(--accent-ink)]"
             style={{ boxShadow: "0 0 0 2px #fff" }}
             aria-hidden
           >
@@ -680,7 +680,7 @@ function ResidentSticker({
         <span className="text-[12px] font-semibold leading-none tracking-[-0.02em] text-[#0a0a12]">
           {character.name}
         </span>
-        <span className="mt-0.5 text-[10px] font-medium tabular-nums leading-none text-[#3c3cfa]">
+        <span className="mt-0.5 text-[10px] font-medium leading-none text-[#3c3cfa]">
           {character.ticker}
         </span>
       </div>
@@ -730,7 +730,7 @@ function ClashBurst({
       }}
     >
       <div
-        className="relative border-2 border-[var(--castoria-white)] bg-[var(--accent)] px-3 py-2 text-left text-[12px] font-semibold leading-snug text-[var(--castoria-white)] shadow-[3px_3px_0_var(--ink)]"
+        className="relative border-2 border-[var(--castoria-white)] bg-[var(--accent)] px-3 py-2 text-left text-[12px] font-semibold leading-snug text-[var(--accent-ink)] shadow-[3px_3px_0_var(--ink)]"
         style={{
           clipPath:
             "polygon(0% 8%, 6% 0%, 14% 6%, 22% 0%, 30% 7%, 40% 1%, 48% 8%, 58% 0%, 68% 7%, 78% 1%, 88% 8%, 100% 2%, 100% 92%, 94% 100%, 86% 94%, 78% 100%, 68% 93%, 58% 100%, 48% 92%, 38% 100%, 28% 93%, 18% 100%, 8% 94%, 0% 100%)",

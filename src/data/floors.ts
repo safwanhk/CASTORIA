@@ -80,7 +80,7 @@ export const FLOORS: FloorDef[] = [
     href: "/building/observatory",
     accent: "#7a8cff",
     activities: ["Personality tape", "Mood board", "Event timeline"],
-    walkthrough: "Glass dome. Signal boards. Moods mapped from mock tape.",
+    walkthrough: "Glass dome. Signal boards. Moods mapped from live prices.",
     windows: 4,
   },
   {

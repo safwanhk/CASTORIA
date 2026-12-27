@@ -115,7 +115,7 @@ export function BuildingTower() {
       : (0.5 - (focusIndex + 0.5) / floorCount) * (phase === "enter" ? 42 : 28);
 
   return (
-    <section className="building-tower relative overflow-hidden border border-[var(--line)] bg-[var(--panel)]">
+    <section className="building-tower tile relative overflow-hidden">
       <div
         className="pointer-events-none absolute inset-0 building-sky"
         aria-hidden
@@ -208,7 +208,7 @@ export function BuildingTower() {
                             />
                           ) : null}
                         </div>
-                        <span className="truncate text-[11px] tracking-[0.04em] text-[var(--faint)]">
+                        <span className="text-[10px] text-[var(--faint)] leading-snug">
                           {floor.purpose} · {floorPulse(floor.id, ctx)}
                         </span>
                       </div>
