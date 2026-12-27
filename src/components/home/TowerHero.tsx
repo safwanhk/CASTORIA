@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HeroName } from "@/components/home/HeroName";
 import type { HomeContent } from "@/lib/homeContent";
 
@@ -46,6 +46,8 @@ export function TowerHero({ hero }: { hero: HomeContent["hero"] }) {
         <HeroName title={hero.title} />
       </motion.div>
 
+      <Rocket />
+
       <motion.div
         className="hero__tower"
         style={reduce ? undefined : { scale: towerScale, y: towerY }}
@@ -74,6 +76,37 @@ export function TowerHero({ hero }: { hero: HomeContent["hero"] }) {
         </div>
       </motion.div>
     </section>
+  );
+}
+
+/** Flies past once, behind the tower, as soon as its pictures are in. */
+function Rocket() {
+  const [loaded, setLoaded] = useState(0);
+  const [gone, setGone] = useState(false);
+  const picture = {
+    alt: "",
+    width: 1536,
+    height: 1024,
+    sizes: "(max-width: 760px) 460px, 80vw",
+    loading: "eager" as const,
+    onLoad: () => setLoaded((n) => n + 1),
+  };
+  if (gone) return null;
+  // Sideways, upwards and tilt each have their own pace, which bends the path
+  return (
+    <div
+      className="rocket"
+      data-fly={loaded >= 2}
+      onAnimationEnd={(e) => e.target === e.currentTarget && setGone(true)}
+      aria-hidden
+    >
+      <div className="rocket__climb">
+        <div className="rocket__tilt">
+          <Image {...picture} alt="" className="rocket__smoke" src="/home/rocket-smoke.webp" />
+          <Image {...picture} alt="" className="rocket__ship" src="/home/rocket.webp" />
+        </div>
+      </div>
+    </div>
   );
 }
 

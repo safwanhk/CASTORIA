@@ -173,6 +173,60 @@
   transform: translate(calc(var(--mx) * 34px), calc(var(--my) * 18px));
   transition: transform 0.6s var(--ease-out);
 }
+/* The rocket: in from the lower left, behind the tower, out at the top right */
+.rocket {
+  --size: clamp(620px, 78vw, 1300px);
+  --flight: 4.6s 0.5s both;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--size);
+  pointer-events: none;
+  visibility: hidden;
+}
+.rocket[data-fly="true"] {
+  visibility: visible;
+  animation: rocket-across var(--flight) cubic-bezier(0.42, 0.2, 0.72, 0.78);
+}
+.rocket[data-fly="true"] .rocket__climb { animation: rocket-climb var(--flight) cubic-bezier(0.5, 0.12, 0.76, 0.76); }
+.rocket[data-fly="true"] .rocket__tilt { animation: rocket-tilt var(--flight) ease-in-out; }
+.rocket[data-fly="true"] .rocket__smoke { animation: rocket-smoke var(--flight) ease-out; }
+.rocket__climb,
+.rocket__tilt,
+.rocket img { will-change: transform; }
+.rocket img { display: block; width: 100%; height: auto; }
+/* Everything turns and stretches around the nozzle */
+.rocket__tilt,
+.rocket__smoke { transform-origin: 71% 30%; }
+.rocket .rocket__ship { position: absolute; inset: 0; }
+@keyframes rocket-across {
+  from { transform: translateX(-102%); }
+  to { transform: translateX(102vw); }
+}
+@keyframes rocket-climb {
+  from { transform: translateY(66svh); }
+  to { transform: translateY(var(--top, -62svh)); }
+}
+@keyframes rocket-tilt {
+  from { transform: rotate(var(--tilt-in, 13deg)); }
+  to { transform: rotate(var(--tilt-out, -5deg)); }
+}
+@keyframes rocket-smoke {
+  from { transform: scale(0.55); }
+  to { transform: scale(1.12); }
+}
+
+/* A phone is all tower: steeper, so the ship clears the roof before the edge */
+@media (max-width: 760px) {
+  .rocket {
+    --size: 460px;
+    --top: -74svh;
+    --tilt-in: 2deg;
+    --tilt-out: -14deg;
+  }
+  .rocket[data-fly="true"] .rocket__climb { animation-timing-function: cubic-bezier(0.42, 0.2, 0.72, 0.78); }
+}
+
 /* pump.fun and fomo drift on either side of the tower */
 .hero__logos {
   position: absolute;
@@ -983,4 +1037,5 @@
   .tower[data-lit="intro"] .tower__on,
   .hero__logo img { animation: none; }
   .hero__letter { transform: none; }
+  .rocket { display: none; }
 }
