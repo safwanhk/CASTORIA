@@ -25,10 +25,10 @@ const ELEVATOR_DECK: ReadonlyArray<{
   accent: string;
   floorId: FloorId;
 }> = [
-  { key: "3", code: "03", name: "Sky Lounge", accent: "#9945FF", floorId: "rooftop" },
-  { key: "2", code: "02", name: "The Villa", accent: "#3c3cfa", floorId: "villa" },
-  { key: "1", code: "01", name: "Candle Gym", accent: "#14F195", floorId: "arena" },
-  { key: "0", code: "00", name: "Candle Café", accent: "#FFD166", floorId: "lobby" },
+  { key: "3", code: "03", name: "Rooftop Stage", accent: "#9945FF", floorId: "rooftop" },
+  { key: "2", code: "02", name: "Villa Lounge", accent: "#3c3cfa", floorId: "villa" },
+  { key: "1", code: "01", name: "Clash Arena", accent: "#14F195", floorId: "arena" },
+  { key: "0", code: "00", name: "Welcome Lobby", accent: "#FFD166", floorId: "lobby" },
 ];
 
 const EXTRA_FLOORS: ReadonlyArray<FloorId> = ["confessional", "observatory"];

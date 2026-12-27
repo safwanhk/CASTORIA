@@ -57,7 +57,7 @@ export default function RooftopFloorPage() {
                 if (!a || !b) return null;
                 return (
                   <article key={`${r.a}-${r.b}`} className="tile overflow-hidden">
-                    <Versus a={a} b={b} />
+                    <Versus a={a} b={b} allies />
                     <div className="p-6">
                       <h3 className="font-display m-0 text-[1.3rem] font-bold">
                         {a.name} & {b.name}

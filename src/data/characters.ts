@@ -207,7 +207,7 @@ export const CHARACTERS: Character[] = [
     ],
     into: ["Green candles", "Heavy chains", "Ringside seats"],
     dealbreakers: ["Bear hugs", "Whispering 'top signal'"],
-    perfectDate: "Candle Gym, front row, betting the whole barn",
+    perfectDate: "Boxing Gym, front row, betting the whole barn",
     status: "single",
     color: "#c9954a",
     accent: "#1b191c",

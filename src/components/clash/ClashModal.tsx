@@ -1,6 +1,6 @@
 "use client";
 
-import { CharacterLogo } from "@/components/characters/CharacterLogo";
+import { Versus } from "@/components/clash/Versus";
 import { ModalFrame } from "@/components/ui/primitives";
 import { useWorld } from "@/context/WorldContext";
 import { clashKindLabel } from "@/lib/format";
@@ -35,12 +35,10 @@ export function ClashModal() {
         ✕
       </button>
 
-      <div
-        className="relative border-b border-line px-6 pt-6 pb-5"
-        style={{
-          background: `linear-gradient(135deg, ${a.accent}33, transparent 45%, ${b.accent}33)`,
-        }}
-      >
+      <div className="shrink-0">
+        <Versus a={a} b={b} />
+      </div>
+      <div className="relative border-b border-line px-6 pt-5 pb-5">
         <div className="text-[10px] font-medium tracking-[0.14em] text-accent uppercase">
           Coin Clash · {clashKindLabel(selectedEpisode.kind)}
         </div>
@@ -51,28 +49,17 @@ export function ClashModal() {
           {roomLabel(selectedEpisode.where)}
           {selectedEpisode.rivalry ? ` · ${selectedEpisode.rivalry}` : ""}
         </p>
-        <div className="mt-5 flex items-center justify-center gap-6">
-          <button
-            type="button"
-            className="text-center"
-            onClick={() => openCharacter(a.id)}
-          >
-            <CharacterLogo character={a} size={64} />
-            <div className="mt-2 font-medium" style={{ color: a.color }}>
-              {a.name}
-            </div>
-          </button>
-          <div className="text-[18px] font-semibold tracking-[0.12em] text-accent">VS</div>
-          <button
-            type="button"
-            className="text-center"
-            onClick={() => openCharacter(b.id)}
-          >
-            <CharacterLogo character={b} size={64} />
-            <div className="mt-2 font-medium" style={{ color: b.color }}>
-              {b.name}
-            </div>
-          </button>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {[a, b].map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className="btn btn--ghost"
+              onClick={() => openCharacter(c.id)}
+            >
+              {c.name}&apos;s profile
+            </button>
+          ))}
         </div>
       </div>
 

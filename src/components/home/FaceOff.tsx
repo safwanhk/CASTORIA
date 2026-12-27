@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
+import { ClashBadge, ClashBolt } from "@/components/clash/ClashArt";
 import { CastFigureImage } from "@/components/home/CastFigureImage";
 import { useWorld } from "@/context/WorldContext";
 import type { HomeContent } from "@/lib/homeContent";
@@ -70,15 +71,16 @@ export function FaceOff({ title, body, matches }: HomeContent["clash"]) {
           <button
             key={c.id}
             type="button"
-            className={`faceoff__side faceoff__side--${i ? "b" : "a"}`}
-            style={{ ["--color" as string]: c.color }}
+            className={`faceoff__side faceoff__side--${i ? "b" : "a"} clash-corner clash-corner--${i ? "b" : "a"}`}
             aria-pressed={pick === c.id}
             onClick={() => back(c.id)}
           >
-            <span className="faceoff__name">{c.name}</span>
+            <span className="clash-name">{c.name}</span>
             <CastFigureImage character={c} />
           </button>
         ))}
+        <ClashBolt />
+        <ClashBadge />
       </div>
 
       <div className="faceoff__foot">

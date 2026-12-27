@@ -1,0 +1,69 @@
+/* The comic look every clash shares: red corner, blue corner, VS! */
+.clash-corner.clash-corner--a { --dots: rgba(110, 0, 28, 0.5); background: #e3122f; }
+.clash-corner.clash-corner--b { --dots: rgba(14, 38, 150, 0.5); background: #2f86ee; }
+/* Sun rays from the middle, then dots that grow thicker towards the edge */
+.clash-corner::before,
+.clash-corner::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+.clash-corner::before {
+  background: repeating-conic-gradient(from 3deg at 50% 50%, rgba(255, 255, 255, 0.13) 0 6deg, transparent 6deg 12deg);
+}
+.clash-corner::after {
+  background: radial-gradient(circle, var(--dots) 38%, transparent 42%) 0 0 / 13px 13px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, transparent 42%, #000 78%);
+  mask-image: radial-gradient(ellipse at 50% 50%, transparent 42%, #000 78%);
+}
+/* Cut out like a sticker */
+.clash-corner img {
+  z-index: 1;
+  filter: drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 -2px #fff) drop-shadow(0 6px 10px rgba(20, 8, 40, 0.4));
+}
+.clash-name {
+  position: absolute;
+  z-index: 2;
+  top: 7%;
+  left: 3.5%;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 4.4vw, 3.6rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-text-stroke: 0.2em #1b1a2b;
+  paint-order: stroke fill;
+  rotate: -3deg;
+}
+.clash-corner--b .clash-name { right: 3.5%; left: auto; rotate: 3deg; }
+
+.clash-bolt {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  translate: calc(var(--cut, 50%) - 50%) 0;
+  transition: translate 0.6s var(--ease-out);
+}
+.clash-badge {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: var(--cut, 50%);
+  width: auto;
+  height: var(--badge, 50%);
+  overflow: visible;
+  pointer-events: none;
+  translate: -50% -50%;
+  transition: left 0.6s var(--ease-out), scale 0.35s cubic-bezier(0.34, 1.7, 0.64, 1), rotate 0.35s var(--ease-out);
+}
+:is(a, button, article):hover > .versus .clash-badge,
+.faceoff__ring:hover .clash-badge { scale: 1.12; rotate: -4deg; }
+@media (prefers-reduced-motion: reduce) {
+  .clash-bolt, .clash-badge { transition: none; }
+}

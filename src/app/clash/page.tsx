@@ -49,7 +49,7 @@ export default function ClashPage() {
         cast={["ansem", "pepe", "bonk"]}
       />
 
-      <div className="page-max grid gap-14">
+      <div className="page-max grid gap-14 grid-cols-1">
         {live && liveA && liveB ? (
           <article className="tile overflow-hidden">
             <Versus a={liveA} b={liveB} big />

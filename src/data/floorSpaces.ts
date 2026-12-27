@@ -43,7 +43,7 @@ export interface FloorSpace {
 export const FLOOR_SPACES: Record<FloorId, FloorSpace> = {
   lobby: {
     id: "lobby",
-    title: "The Lobby",
+    title: "Welcome Lobby",
     halfW: 10,
     halfD: 8,
     wallH: 3.2,
@@ -94,7 +94,7 @@ export const FLOOR_SPACES: Record<FloorId, FloorSpace> = {
   },
   villa: {
     id: "villa",
-    title: "The Villa",
+    title: "Villa Lounge",
     halfW: 12,
     halfD: 9,
     wallH: 3.1,
@@ -155,7 +155,7 @@ export const FLOOR_SPACES: Record<FloorId, FloorSpace> = {
   },
   confessional: {
     id: "confessional",
-    title: "The Confessional",
+    title: "Confession Booths",
     halfW: 9,
     halfD: 7,
     wallH: 3,
@@ -214,7 +214,7 @@ export const FLOOR_SPACES: Record<FloorId, FloorSpace> = {
   },
   arena: {
     id: "arena",
-    title: "The Arena",
+    title: "Clash Arena",
     halfW: 11,
     halfD: 9,
     wallH: 4,
@@ -265,7 +265,7 @@ export const FLOOR_SPACES: Record<FloorId, FloorSpace> = {
   },
   observatory: {
     id: "observatory",
-    title: "The Observatory",
+    title: "Mood Observatory",
     halfW: 9,
     halfD: 9,
     wallH: 3.6,
@@ -315,7 +315,7 @@ export const FLOOR_SPACES: Record<FloorId, FloorSpace> = {
   },
   rooftop: {
     id: "rooftop",
-    title: "The Reunion",
+    title: "Rooftop Stage",
     halfW: 11,
     halfD: 8,
     wallH: 2.2,

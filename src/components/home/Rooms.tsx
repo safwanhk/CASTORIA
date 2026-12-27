@@ -136,7 +136,7 @@ export function Rooms({ floors }: { floors: HomeContent["tour"]["floors"] }) {
           <p className="lift__name">{floor.name}</p>
           <h2>{floor.title}</h2>
           <p>{floor.body}</p>
-          <Link href={`/building/walk/${room.level}`} className="btn btn--solid lift__go">
+          <Link href={`/villa?floor=${room.level}`} className="btn btn--solid lift__go">
             Walk around
             <ArrowRight size={18} aria-hidden />
           </Link>

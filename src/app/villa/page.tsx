@@ -57,9 +57,9 @@ interface QuickFloor {
 
 const QUICK_FLOORS: readonly QuickFloor[] = [
   { index: 0, code: "00", label: "Café", accent: "#FFD166" },
-  { index: 1, code: "01", label: "Gym", accent: "#14F195" },
-  { index: 2, code: "02", label: "Villa", accent: "#3c3cfa" },
-  { index: 3, code: "03", label: "Sky", accent: "#8b93ff" },
+  { index: 1, code: "01", label: "Boxing Gym", accent: "#14F195" },
+  { index: 2, code: "02", label: "Lounge", accent: "#3c3cfa" },
+  { index: 3, code: "03", label: "Sky Bar", accent: "#8b93ff" },
 ];
 
 export default function VillaPage() {
@@ -76,6 +76,15 @@ export default function VillaPage() {
     setZone("villa");
     setDim("3d");
   }, [setZone, setDim]);
+
+  // Arriving from a link such as /villa?floor=3
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const asked = new URLSearchParams(window.location.search).get("floor");
+      if (asked && /^[0-3]$/.test(asked)) setFocusedFloor(Number(asked) as BuildingFloorIndex);
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const castTape = world.characters.slice(0, 12);
 

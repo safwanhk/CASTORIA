@@ -504,7 +504,7 @@ export function BoxingGym() {
           outlineColor="#3c3cfa"
           letterSpacing={0.14}
         >
-          CANDLE GYM · FIGHT CLUB
+          BOXING GYM · FIGHT CLUB
         </Text>
         <B args={[5.4, 0.045, 0.06]} position={[0, 2.33, 0.1]} material={neonCobalt} castShadow={false} />
         <B args={[2.8, 0.03, 0.05]} position={[0, 2.25, 0.1]} material={neonEmerald} castShadow={false} />

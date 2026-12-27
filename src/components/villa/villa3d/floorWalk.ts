@@ -27,7 +27,7 @@ export const BUILDING_FLOORS: BuildingFloorMeta[] = [
   {
     index: 1,
     labelKey: "floor1Label",
-    name: "Floor 1 · Candle Gym",
+    name: "Floor 1 · Boxing Gym",
     blurb: "Boxing club, ring center, bags north, weights east. Fights welcome.",
     accent: "#ff3b3b",
     // Ringside: boxers on the left, their two loudest fans on the right
@@ -36,7 +36,7 @@ export const BUILDING_FLOORS: BuildingFloorMeta[] = [
   {
     index: 2,
     labelKey: "floor2Label",
-    name: "Floor 2 · The Villa",
+    name: "Floor 2 · Villa Lounge",
     blurb: "Main lounge, commons, rooms, live drama.",
     accent: "#ff5c39",
     // At the open end of the sofas, looking down the middle
@@ -45,7 +45,7 @@ export const BUILDING_FLOORS: BuildingFloorMeta[] = [
   {
     index: 3,
     labelKey: "floor3Label",
-    name: "Floor 3 · Sky Lounge",
+    name: "Floor 3 · Sky Bar",
     blurb: "Sky bar, velvet sofas, city quiet. Elevator on the east.",
     accent: "#d6a3ff",
     // On the deck, looking at the bar and sign

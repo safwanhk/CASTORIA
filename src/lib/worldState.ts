@@ -202,10 +202,10 @@ export function createSeedWorld(): WorldState {
       },
     ],
     building: {
-      floor2Label: "Floor 2 · The Villa",
+      floor2Label: "Floor 2 · Villa Lounge",
       floor0Label: "Floor 0 · Candle Café",
-      floor1Label: "Floor 1 · Candle Gym",
-      floor3Label: "Floor 3 · Sky Lounge",
+      floor1Label: "Floor 1 · Boxing Gym",
+      floor3Label: "Floor 3 · Sky Bar",
       showCity: true,
       showSnow: true,
       showCar: true,
@@ -368,7 +368,7 @@ function readStorage(): WorldState | null {
     cleaned.building = {
       ...seed.building,
       ...cleaned.building,
-      // Promote generic floor labels to Candle Café / Gym
+      // Built-in labels from earlier versions move to the current names
       floor0Label:
         !cleaned.building?.floor0Label ||
         cleaned.building.floor0Label === "Floor 0" ||
@@ -378,12 +378,18 @@ function readStorage(): WorldState | null {
       floor1Label:
         !cleaned.building?.floor1Label ||
         cleaned.building.floor1Label === "Floor 1" ||
-        /residence/i.test(cleaned.building.floor1Label)
+        /residence|candle gym/i.test(cleaned.building.floor1Label)
           ? seed.building.floor1Label
           : cleaned.building.floor1Label,
+      floor2Label:
+        !cleaned.building?.floor2Label ||
+        cleaned.building.floor2Label === "Floor 2 · The Villa"
+          ? seed.building.floor2Label
+          : cleaned.building.floor2Label,
       floor3Label:
         !cleaned.building?.floor3Label ||
-        cleaned.building.floor3Label === "Floor 3"
+        cleaned.building.floor3Label === "Floor 3" ||
+        cleaned.building.floor3Label === "Floor 3 · Sky Lounge"
           ? seed.building.floor3Label
           : cleaned.building.floor3Label,
     };

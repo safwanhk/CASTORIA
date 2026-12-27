@@ -96,17 +96,17 @@ export const DEFAULT_HOME: HomeContent = {
   tour: {
     floors: [
       {
-        name: "Sky Lounge",
+        name: "Sky Bar",
         title: "Drinks above the clouds",
         body: "An open deck, a stocked bar and the best view of everyone else's bad decisions.",
       },
       {
-        name: "The Villa",
+        name: "Villa Lounge",
         title: "Where the drama lives",
         body: "Purple sofas, eight rooms, and no wall thick enough to keep a secret.",
       },
       {
-        name: "Candle Gym",
+        name: "Boxing Gym",
         title: "Settle it in the ring",
         body: "A full boxing ring, heavy bags, and housemates who always pick a side.",
       },

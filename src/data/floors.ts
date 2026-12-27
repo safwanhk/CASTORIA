@@ -26,7 +26,7 @@ export const FLOORS: FloorDef[] = [
   {
     id: "lobby",
     index: "G",
-    name: "The Lobby",
+    name: "Welcome Lobby",
     purpose: "Orientation",
     blurb: "Directory, featured legends, and tonight’s episode board.",
     href: "/building",
@@ -38,7 +38,7 @@ export const FLOORS: FloorDef[] = [
   {
     id: "villa",
     index: "01",
-    name: "The Villa",
+    name: "Villa Lounge",
     purpose: "Living floor",
     blurb: "Rooms, residents, alliances, and the daily social weather.",
     href: "/",
@@ -50,7 +50,7 @@ export const FLOORS: FloorDef[] = [
   {
     id: "confessional",
     index: "02",
-    name: "The Confessional",
+    name: "Confession Booths",
     purpose: "Broadcast",
     blurb: "Private takes, public drama, and the feed that never sleeps.",
     href: "/building/confessional",
@@ -62,7 +62,7 @@ export const FLOORS: FloorDef[] = [
   {
     id: "arena",
     index: "03",
-    name: "The Arena",
+    name: "Clash Arena",
     purpose: "Coin Clash",
     blurb: "Confrontations, rivalries, and cinematic face-offs.",
     href: "/clash",
@@ -74,7 +74,7 @@ export const FLOORS: FloorDef[] = [
   {
     id: "observatory",
     index: "04",
-    name: "The Observatory",
+    name: "Mood Observatory",
     purpose: "Signal room",
     blurb: "Market-inspired moods, timelines, and fictional vibe readouts.",
     href: "/building/observatory",
@@ -86,7 +86,7 @@ export const FLOORS: FloorDef[] = [
   {
     id: "rooftop",
     index: "R",
-    name: "The Reunion",
+    name: "Rooftop Stage",
     purpose: "Season stage",
     blurb: "Highlights, reunions, and the soft launch of whatever comes next.",
     href: "/building/rooftop",

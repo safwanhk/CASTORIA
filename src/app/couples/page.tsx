@@ -23,7 +23,7 @@ function Pairs({ title, rows }: { title: string; rows: RelationEdge[] }) {
           ].filter((q) => q.text);
           return (
             <article key={`${r.a}-${r.b}-${r.status}`} className="tile overflow-hidden">
-              <Versus a={a} b={b} />
+              <Versus a={a} b={b} allies />
               <div className="grid gap-4 p-6">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <h3 className="font-display m-0 text-[1.5rem] font-bold">

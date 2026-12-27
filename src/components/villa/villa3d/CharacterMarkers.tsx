@@ -770,7 +770,7 @@ function CharacterSim({
         tripTo: null,
         stall: 0,
         bubble: startGym
-          ? "Candle Gym. Gloves up."
+          ? "Boxing Gym. Gloves up."
           : startCafe
             ? "Candle Café. First round's on the chart."
             : null,
@@ -884,7 +884,7 @@ function CharacterSim({
             a.floor === 2
               ? null
               : a.floor === 1
-                ? "Candle Gym. Gloves up."
+                ? "Boxing Gym. Gloves up."
                 : a.floor === 0
                   ? "Café's open."
                   : "Sky lounge. Quieter up here.";
@@ -1102,7 +1102,7 @@ function CharacterSim({
           a.ride = { link, from: a.floor, to: dest, t: 0 };
           a.rideFrom = { x: a.x, z: a.z };
           a.tripTo = null;
-          a.bubble = `Elevator → ${["Café", "Gym", "Villa", "Sky"][dest]}`;
+          a.bubble = `Elevator → ${["Café", "Gym", "Lounge", "Sky Bar"][dest]}`;
           continue;
         }
       }

@@ -206,20 +206,15 @@
 .versus__side--b img { left: 75%; translate: -50% 0; }
 :is(a, button, article):hover > .versus .versus__side--a img { transform: translateX(10%) rotate(3deg) scale(1.05); }
 :is(a, button, article):hover > .versus .versus__side--b img { transform: translateX(-10%) rotate(-3deg) scale(1.05); }
-.versus__name {
-  position: absolute;
-  top: 46%;
-  color: rgba(255, 255, 255, 0.24);
-  font-family: var(--font-display);
-  font-size: calc(var(--size) * 0.42);
-  font-weight: 700;
-  letter-spacing: -0.05em;
-  line-height: 1;
-  translate: 0 -50%;
-  white-space: nowrap;
-}
-.versus__side--a .versus__name { left: 3%; }
-.versus__side--b .versus__name { right: 3%; }
+/* Room for the VS! between the fighters */
+.versus--clash .versus__side--a { clip-path: polygon(0 0, 56% 0, 44% 100%, 0 100%); }
+.versus--clash .versus__side--b { clip-path: polygon(56% 0, 100% 0, 100% 100%, 44% 100%); }
+.versus--clash .versus__side--a img { left: 21%; }
+.versus--clash .versus__side--b img { left: 79%; }
+.versus--clash { --badge: 48%; }
+.versus--big .versus__side img { height: 90%; }
+.versus--big .versus__side--a img { left: 24%; }
+.versus--big .versus__side--b img { left: 74%; }
 .versus--big { --size: clamp(300px, 52svh, 460px); }
 
 /* -- Housemate cards -- */
@@ -408,7 +403,8 @@
   .mate__name { font-size: 1.2rem; }
   .mate__status { left: 14px; }
   .versus--big { --size: 260px; }
-  .versus--big .versus__name { top: 18%; font-size: 3rem; }
+  .versus--big { --badge: 38%; }
+  .versus--big .versus__side img { height: 78%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .page-head__cast img { animation: none; }

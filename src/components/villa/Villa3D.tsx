@@ -589,7 +589,7 @@ function FloorClickBridge({
   return null;
 }
 
-const FLOOR_SHORT = ["Café", "Gym", "Villa", "Sky"] as const;
+const FLOOR_SHORT = ["Café", "Gym", "Lounge", "Sky Bar"] as const;
 
 const ELEVATOR_FLOORS: ReadonlyArray<{
   index: BuildingFloorIndex;
@@ -597,9 +597,9 @@ const ELEVATOR_FLOORS: ReadonlyArray<{
   name: string;
   accent: string;
 }> = [
-  { index: 3, code: "03", name: "Sky Lounge", accent: "#9945FF" },
-  { index: 2, code: "02", name: "The Villa", accent: "#3c3cfa" },
-  { index: 1, code: "01", name: "Candle Gym", accent: "#14F195" },
+  { index: 3, code: "03", name: "Sky Bar", accent: "#9945FF" },
+  { index: 2, code: "02", name: "Villa Lounge", accent: "#3c3cfa" },
+  { index: 1, code: "01", name: "Boxing Gym", accent: "#14F195" },
   { index: 0, code: "00", name: "Candle Café", accent: "#FFD166" },
 ];
 
@@ -740,6 +740,17 @@ export function Villa3D() {
       reduced ? 80 : 900,
     );
   }, [closeTalk]);
+
+  // A link such as /villa?floor=3 walks straight into that floor
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const asked = new URLSearchParams(window.location.search).get("floor");
+      if (asked && /^[0-3]$/.test(asked)) enterFloor(Number(asked) as BuildingFloorIndex);
+    }, 700);
+    return () => window.clearTimeout(timer);
+    // Once, when the villa opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const rideTo = useCallback(
     (idx: BuildingFloorIndex) => {
