@@ -29,7 +29,7 @@ export function TopNav({
   overlay?: boolean;
 }) {
   const pathname = usePathname();
-  const { stats, world, liveDates } = useWorld();
+  const { world, liveDates } = useWorld();
   const s = world.site;
   const ready = useHydrated();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -50,7 +50,6 @@ export function TopNav({
     { href: "/villa", label: s.navVilla },
     { href: "/characters", label: s.navCharacters },
     { href: "/clash", label: s.navClash ?? s.navDates },
-    { href: "/couples", label: s.navCouples },
   ];
 
   const menuLinks = [
@@ -87,7 +86,7 @@ export function TopNav({
 
   return (
     <header
-      className={`z-40 flex items-center gap-6 border-b px-6 transition-colors duration-300 max-[980px]:gap-3 max-[980px]:px-4 ${
+      className={`z-40 flex items-center gap-8 border-b px-6 transition-colors duration-300 max-[980px]:gap-3 max-[980px]:px-4 ${
         overlay ? "fixed inset-x-0 top-0" : "relative"
       } ${
         clear
@@ -102,38 +101,31 @@ export function TopNav({
         href="/"
         className="group flex shrink-0 items-center gap-3"
         onClick={() => setMenuOpen(false)}
-        aria-label={`${brand} home, 3D Floors & Environments`}
+        aria-label={`${brand} home`}
       >
-        <BrandMark highlighted={onVilla} />
-        <span className="flex flex-col leading-none">
-          <span className="font-display text-[17px] font-semibold tracking-[-0.03em] text-[var(--text)]">
-            {brand}
-          </span>
-          <span className="mt-1 hidden text-[10px] font-medium tracking-[0.08em] text-[var(--faint)] uppercase min-[880px]:block">
-            3D Floors &amp; Environments
-          </span>
+        <BrandMark />
+        <span className="font-display text-[18px] leading-none font-semibold tracking-[-0.03em] text-[var(--text)]">
+          {brand}
         </span>
       </Link>
 
       {!compact && (
         <nav
-          className="flex min-w-0 shrink items-center gap-0.5 overflow-x-auto max-[820px]:hidden"
+          className="flex min-w-0 shrink items-center gap-1 overflow-x-auto max-[820px]:hidden"
           aria-label="Primary"
         >
           {links.map((l) => {
             const active = on(l.href);
-            const isVillaActive = l.href === "/villa" && onVilla;
             return (
               <Link
                 key={l.href}
                 href={l.href}
                 onClick={() => setMenuOpen(false)}
-                className={`shrink-0 whitespace-nowrap px-3 py-1.5 text-[13px] transition-all duration-[var(--dur-fast)] max-[720px]:px-2 ${
-                  isVillaActive
-                    ? "rounded-full border border-[rgba(124,133,255,0.55)] bg-[rgba(60,60,250,0.22)] font-medium text-white shadow-[0_0_20px_rgba(60,60,250,0.45)]"
-                    : active
-                      ? "font-medium text-[var(--text)]"
-                      : `font-normal hover:text-white ${overlay ? "text-[#d3cdf0]" : "text-[var(--faint)]"}`
+                aria-current={active ? "page" : undefined}
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-[14px] font-medium whitespace-nowrap transition-colors duration-[var(--dur-fast)] ${
+                  active
+                    ? "bg-white/10 text-white"
+                    : `hover:bg-white/[0.06] hover:text-white ${overlay ? "text-[#d3cdf0]" : "text-[var(--dim)]"}`
                 }`}
               >
                 {l.label}
@@ -156,7 +148,7 @@ export function TopNav({
             onClick={() => setMenuOpen(false)}
             className={`text-[13px] transition-all duration-[var(--dur-fast)] ${
               onVilla
-                ? "rounded-full border border-[rgba(124,133,255,0.55)] bg-[rgba(60,60,250,0.22)] px-3 py-1 font-medium text-white shadow-[0_0_20px_rgba(60,60,250,0.45)]"
+                ? "rounded-full bg-white/10 px-3 py-1 font-medium text-white"
                 : "text-[var(--faint)] hover:text-[var(--dim)]"
             }`}
           >
@@ -167,24 +159,6 @@ export function TopNav({
 
       {!compact && (
         <div className="ml-auto flex items-center gap-4">
-          <div
-            className={overlay ? "hidden" : "scoreboard hidden min-[1100px]:flex"}
-            aria-label="Show scoreboard"
-          >
-            <div className="scoreboard__cell">
-              <span className="scoreboard__value">{stats.residents}</span>
-              <span className="scoreboard__label">cast</span>
-            </div>
-            <div className="scoreboard__cell">
-              <span className="scoreboard__value">{stats.dates}</span>
-              <span className="scoreboard__label">clashes</span>
-            </div>
-            <div className="scoreboard__cell">
-              <span className="scoreboard__value">{stats.couples}</span>
-              <span className="scoreboard__label">alliances</span>
-            </div>
-          </div>
-
           {liveDates.length > 0 ? (
             <Link href="/news" className="broadcast-live" title="Breaking news">
               <span
@@ -202,18 +176,14 @@ export function TopNav({
             </Link>
           )}
 
-          <span className="mock-tag hidden sm:inline" title={s.disclaimer}>
-            Mock
-          </span>
-
           <MusicMuteButton />
 
           <Link
             href="/enter"
-            className={`hidden h-9 items-center text-[13px] font-medium transition-colors sm:inline-flex ${
+            className={`hidden h-9 items-center rounded-full px-5 text-[14px] font-medium transition-colors sm:inline-flex ${
               overlay
-                ? "rounded-full border border-white/35 px-4 text-white hover:border-white"
-                : "border border-[var(--line2)] bg-[var(--accent)] px-3.5 text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
+                ? "border border-white/35 text-white hover:border-white"
+                : "bg-[var(--accent)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
             }`}
           >
             {s.navEnter}
@@ -222,7 +192,7 @@ export function TopNav({
           <div className="relative" ref={menuRef}>
             <button
               type="button"
-              className="grid h-11 w-11 place-items-center text-[17px] leading-none text-[var(--dim)] transition-colors hover:text-[var(--text)]"
+              className="grid h-11 w-11 place-items-center rounded-full text-[17px] leading-none text-[var(--dim)] transition-colors hover:text-[var(--text)]"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
               aria-haspopup="menu"
@@ -233,7 +203,7 @@ export function TopNav({
             {menuOpen ? (
               <div
                 role="menu"
-                className="absolute top-[calc(100%+8px)] right-0 z-30 min-w-[176px] overflow-hidden border border-[var(--line)] bg-[var(--panel)] py-1 shadow-[var(--shadow-lift)]"
+                className="absolute top-[calc(100%+8px)] right-0 z-30 min-w-[176px] overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--panel)] py-1 shadow-[var(--shadow-lift)]"
               >
                 {[...links.map((l) => ({ ...l, small: true })), ...menuLinks.map((l) => ({ ...l, small: false }))].map((l) => (
                   <Link
@@ -265,35 +235,18 @@ export function TopNav({
   );
 }
 
-function BrandMark({ highlighted = false }: { highlighted?: boolean }) {
+function BrandMark() {
   return (
-    <span className="relative inline-flex shrink-0">
-      <span
-        className={`relative grid h-8 w-8 place-items-center overflow-hidden rounded-[7px] border transition-all duration-[var(--dur-fast)] ${
-          highlighted
-            ? "border-[#7c85ff]/80 bg-[rgba(60,60,250,0.22)] ring-2 ring-[#7c85ff]/80 shadow-[0_0_24px_rgba(60,60,250,0.7)]"
-            : "border-[rgba(65,88,255,0.35)] bg-[rgba(60,60,250,0.12)] shadow-[0_0_0_1px_rgba(60,60,250,0.08)]"
-        }`}
-      >
-        <Image
-          src="/castoria-logo.png"
-          alt=""
-          width={32}
-          height={32}
-          className="block h-8 w-8 object-cover"
-          priority
-          aria-hidden
-        />
-      </span>
-      {highlighted ? (
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5 items-center justify-center"
-        >
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400/75" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-[#050508] shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
-        </span>
-      ) : null}
+    <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-[8px]">
+      <Image
+        src="/castoria-logo.png"
+        alt=""
+        width={32}
+        height={32}
+        className="block h-8 w-8 object-cover"
+        priority
+        aria-hidden
+      />
     </span>
   );
 }

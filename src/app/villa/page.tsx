@@ -1,9 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Marquee } from "@/components/ui/marquee";
 import { formatCoinPrice } from "@/components/ui/SparklinePill";
 import type { BuildingFloorIndex } from "@/components/villa/villa3d/floorWalk";
@@ -49,12 +48,6 @@ function VillaPlaceholder({ label }: { label: string }) {
   );
 }
 
-const ZONE_LABELS: Record<string, string> = {
-  villa: "Main Villa",
-  "open-floor": "Open Floor",
-  afterglow: "Afterglow",
-};
-
 interface QuickFloor {
   index: BuildingFloorIndex;
   code: string;
@@ -70,21 +63,25 @@ const QUICK_FLOORS: readonly QuickFloor[] = [
 ];
 
 export default function VillaPage() {
-  const { dim, setDim, zone, setZone, liveDates, world, openCharacter } =
-    useWorld();
+  const { setDim, setZone, liveDates, world, openCharacter } = useWorld();
   const { market, source } = useLiveMarket();
   const [feedOpen, setFeedOpen] = useState(true);
   const [focusedFloor, setFocusedFloor] = useState<BuildingFloorIndex | null>(
     2,
   );
 
+  // The stage is 3D-only and always shows the main villa; the characters
+  // page can leave another zone selected.
+  useEffect(() => {
+    setZone("villa");
+    setDim("3d");
+  }, [setZone, setDim]);
+
   const castTape = world.characters.slice(0, 12);
 
   const handleFloorJump = useCallback(
     (floorIndex: BuildingFloorIndex) => {
       setFocusedFloor(floorIndex);
-      if (dim !== "3d") setDim("3d");
-      if (zone === "afterglow") setZone("villa");
       if (typeof window !== "undefined") {
         window.requestAnimationFrame(() => {
           window.dispatchEvent(
@@ -95,7 +92,7 @@ export default function VillaPage() {
         });
       }
     },
-    [dim, setDim, zone, setZone],
+    [],
   );
 
   return (
@@ -108,37 +105,11 @@ export default function VillaPage() {
 
       {/* Sleek Compact Top Control Strip */}
       <header className="relative z-[4] flex flex-wrap items-center justify-between gap-2.5 border-b border-white/[0.08] bg-[linear-gradient(180deg,rgba(14,14,26,0.95)_0%,rgba(7,7,18,0.98)_100%)] px-4 py-2 backdrop-blur-md max-[980px]:px-3">
-        {/* Left: Brand Badge + Title + Live Status */}
+        {/* Left: Title + live clash */}
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex items-center gap-2">
-            <span className="grid h-6 w-6 shrink-0 place-items-center overflow-hidden rounded-[6px] border border-[rgba(139,147,255,0.35)] bg-[rgba(60,60,250,0.18)] shadow-[0_0_16px_rgba(60,60,250,0.25)]">
-              <Image
-                src="/castoria-logo.png"
-                alt=""
-                width={24}
-                height={24}
-                className="h-6 w-6 object-cover"
-                aria-hidden
-              />
-            </span>
-            <h1 className="font-display text-[14px] font-semibold tracking-[-0.02em] text-[var(--text)]">
-              The Villa
-            </h1>
-          </div>
-
-          <span
-            className="hidden h-3.5 w-px bg-white/10 sm:block"
-            aria-hidden
-          />
-
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(60,60,250,0.36)] bg-[rgba(60,60,250,0.15)] px-2.5 py-0.5 text-[11px] font-medium text-[#d6dbff]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#14F195] shadow-[0_0_8px_#14F195]" />
-            <span>{ZONE_LABELS[zone] ?? "Main Villa"}</span>
-            <span className="text-white/35">·</span>
-            <span className="uppercase text-white/80">
-              {dim === "3d" && zone !== "afterglow" ? "3D" : "2D"}
-            </span>
-          </span>
+          <h1 className="font-display text-[16px] font-semibold tracking-[-0.02em] text-[var(--text)]">
+            The Villa
+          </h1>
 
           {liveDates.length > 0 ? (
             <span className="hidden items-center gap-1.5 rounded-full border border-[rgba(255,209,102,0.24)] bg-[rgba(255,209,102,0.08)] px-2 py-0.5 text-[11px] font-medium text-[#FFD166] xl:inline-flex">
@@ -148,22 +119,6 @@ export default function VillaPage() {
             </span>
           ) : null}
 
-          <span
-            className={
-              source === "live"
-                ? "hidden items-center gap-1.5 rounded-full border border-[#14F195]/30 bg-[#14F195]/10 px-2 py-0.5 text-[10px] font-semibold tracking-[0.07em] text-[#14F195] uppercase lg:inline-flex"
-                : "hidden items-center gap-1.5 rounded-full border border-[#8b93ff]/30 bg-[#8b93ff]/10 px-2 py-0.5 text-[10px] font-semibold tracking-[0.07em] text-[#b4c0ff] uppercase lg:inline-flex"
-            }
-          >
-            <span
-              className={
-                source === "live"
-                  ? "h-1.5 w-1.5 rounded-full bg-[#14F195] shadow-[0_0_8px_#14F195]"
-                  : "h-1.5 w-1.5 rounded-full bg-[#8b93ff] shadow-[0_0_8px_#8b93ff]"
-              }
-            />
-            {source === "live" ? "LIVE ORACLE" : "LIVE FEED"}
-          </span>
         </div>
 
         {/* Center: Quick Floor Jump Pills */}

@@ -4,8 +4,6 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FloorRail } from "@/components/building/FloorRail";
-import { DimSwitch } from "@/components/villa/DimSwitch";
-import { RoomSwitch } from "@/components/villa/RoomSwitch";
 import { Villa2D } from "@/components/villa/Villa2D";
 import { useWorld } from "@/context/WorldContext";
 
@@ -54,9 +52,6 @@ export function VillaStage() {
         </div>
       ) : null}
       {!show3d ? <Villa2D /> : null}
-
-      <RoomSwitch />
-      <DimSwitch />
 
       {empty && (
         <div className="cc-panel absolute top-[46%] left-1/2 z-10 w-[min(360px,90%)] -translate-x-1/2 -translate-y-1/2 p-5 text-center">

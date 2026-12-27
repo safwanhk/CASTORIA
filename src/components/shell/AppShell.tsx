@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { CharacterModal } from "@/components/characters/CharacterModal";
@@ -10,11 +9,6 @@ import { TopNav } from "@/components/shell/TopNav";
 import { MusicProvider } from "@/context/MusicContext";
 import { TalkProvider } from "@/context/TalkContext";
 import { useWorld } from "@/context/WorldContext";
-
-const TechCursor = dynamic(
-  () => import("@/components/ui/tech-cursor").then((m) => m.TechCursor),
-  { ssr: false },
-);
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
@@ -82,7 +76,6 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
           disclaimer={world.site.mockBadge}
         />
       ) : null}
-      <TechCursor />
       <CharacterModal />
       <ClashModal />
     </div>

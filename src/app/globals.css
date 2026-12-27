@@ -595,40 +595,6 @@ select:focus-visible {
   color: var(--dim);
 }
 
-.mock-tag {
-  display: inline-flex;
-  align-items: center;
-  font-size: var(--text-12);
-  font-weight: 400;
-  color: var(--faint);
-}
-
-.scoreboard {
-  align-items: baseline;
-  gap: 16px;
-}
-
-.scoreboard__cell {
-  display: flex;
-  flex-direction: row;
-  align-items: baseline;
-  gap: 5px;
-  min-width: 0;
-}
-
-.scoreboard__value {
-  font-size: var(--text-13);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-  color: var(--text);
-}
-
-.scoreboard__label {
-  font-size: var(--text-13);
-  font-weight: 400;
-  color: var(--faint);
-}
 
 /* Site footer */
 .site-footer {
