@@ -111,7 +111,6 @@ export const SITTERS: Record<
   { neck: number; tail: [number, number, number]; hop: number }
 > = {
   popcat: { neck: 0.62, tail: [0.04, 0.1, -0.17], hop: 0.42 },
-  pistacio: { neck: 0.72, tail: [0.09, 1.48, 0], hop: 0.36 },
 };
 
 export function createSitterSkeleton(order: string[], id: string) {

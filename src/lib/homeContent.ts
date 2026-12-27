@@ -87,7 +87,7 @@ export const DEFAULT_HOME: HomeContent = {
   notice: { on: false, text: "", href: "" },
   hero: {
     title: "CASTORIA",
-    line: "Thirteen meme coins share one tower. Their moods follow the market.",
+    line: "Twelve meme coins share one tower. Their moods follow the market.",
     primary: { label: "Fly inside", href: "#lift" },
     secondary: { label: "Enter the villa", href: "/villa" },
     powerOn: true,
@@ -122,7 +122,7 @@ export const DEFAULT_HOME: HomeContent = {
     body: "Taller candle, better day. Switch the time range and watch the house rearrange.",
     ids: [
       "doge", "pepe", "bonk", "popcat", "mog", "shib", "wojak",
-      "ansem", "trump", "wif", "chillguy", "whale", "pistacio",
+      "ansem", "trump", "wif", "chillguy", "whale",
     ],
   },
   stage: {
@@ -145,7 +145,7 @@ export const DEFAULT_HOME: HomeContent = {
       {
         title: "The Tower",
         status: "done",
-        points: ["Four walkable floors", "Thirteen housemates", "The house chat"],
+        points: ["Four walkable floors", "Twelve housemates", "The house chat"],
       },
       {
         title: "Live prices and clashes",
@@ -186,7 +186,7 @@ export function readHomeContent(raw: unknown): HomeContent | null {
   return result.success ? refreshCast(result.data) : null;
 }
 
-const RETIRED = ["brett", "floki", "neiro", "andy", "spx"];
+const RETIRED = ["brett", "floki", "neiro", "andy", "spx", "pistacio"];
 
 /** A page saved with the old line-up gets the new housemates in their place. */
 function refreshCast(home: HomeContent): HomeContent {

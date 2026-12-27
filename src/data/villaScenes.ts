@@ -172,7 +172,6 @@ export const SOFA_SCRIPTS: readonly Script[] = [
 
 export const DUOS: readonly (readonly [CharacterId, CharacterId])[] = [
   ["trump", "whale"],
-  ["pistacio", "popcat"],
 ];
 
 export type TourRoom = Extract<
@@ -186,7 +185,7 @@ export type TourRoom = Extract<
 >;
 
 /** One conversation per room and duo, in the order of DUOS */
-export const ROOM_SCRIPTS: Record<TourRoom, readonly [Script, Script]> = {
+export const ROOM_SCRIPTS: Record<TourRoom, readonly Script[]> = {
   library: [
     [
       [1, "What are you reading?"],
@@ -194,13 +193,6 @@ export const ROOM_SCRIPTS: Record<TourRoom, readonly [Script, Script]> = {
       [1, "How does it end?"],
       [0, "I win. Then there's a sequel."],
       [1, "I'll wait for the quiet edition."],
-    ],
-    [
-      [0, "Shh. It's a library."],
-      [1, "Pop."],
-      [0, "That's exactly what I mean."],
-      [1, "...pop."],
-      [0, "Quieter. Better. Thank you."],
     ],
   ],
   "pump-arcade": [
@@ -211,13 +203,6 @@ export const ROOM_SCRIPTS: Record<TourRoom, readonly [Script, Script]> = {
       [1, "You're holding it upside down."],
       [0, "And STILL top ten.", "cheer"],
     ],
-    [
-      [1, "Pop pop pop pop pop!"],
-      [0, "How are you this fast?!", "rage"],
-      [1, "Timing."],
-      [0, "Forty clicks a second is not timing!"],
-      [1, "Pop. New high score.", "cheer"],
-    ],
   ],
   "candle-deck": [
     [
@@ -226,12 +211,6 @@ export const ROOM_SCRIPTS: Record<TourRoom, readonly [Script, Script]> = {
       [1, "I could put it out by accident."],
       [0, "Please don't. It's a beautiful fire."],
       [1, "I'll sit very still."],
-    ],
-    [
-      [0, "Nice up here. Warm. Quiet."],
-      [1, "Pop."],
-      [0, "Was that you or the fire?"],
-      [1, "Yes."],
     ],
   ],
   "park-bench": [
@@ -242,12 +221,6 @@ export const ROOM_SCRIPTS: Record<TourRoom, readonly [Script, Script]> = {
       [1, "That's... actually very kind."],
       [0, "Biggest bench. You'll love it.", "cheer"],
     ],
-    [
-      [0, "I like trees. They grow without posting."],
-      [1, "I like when birds go pop."],
-      [0, "Birds go tweet."],
-      [1, "Not the ones I know."],
-    ],
   ],
   "dance-rug": [
     [
@@ -255,12 +228,6 @@ export const ROOM_SCRIPTS: Record<TourRoom, readonly [Script, Script]> = {
       [0, "Beautiful step. Eleven out of ten.", "cheer"],
       [1, "I only know swaying! The floor is shaking!"],
       [0, "Keep swaying. The crowd loves it."],
-    ],
-    [
-      [1, "Pop! Pop! Pop!", "cheer"],
-      [0, "You ARE the beat!"],
-      [1, "I am always the beat."],
-      [0, "Okay, my turn. Nobody film this."],
     ],
   ],
   observatory: [
@@ -270,12 +237,6 @@ export const ROOM_SCRIPTS: Record<TourRoom, readonly [Script, Script]> = {
       [0, "We should put a tower on it."],
       [1, "Is there water up there?"],
       [0, "There will be. The best water."],
-    ],
-    [
-      [0, "I can see my house from here."],
-      [1, "We live here."],
-      [0, "Right. It's a very good telescope."],
-      [1, "Pop."],
     ],
   ],
 };

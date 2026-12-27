@@ -21,10 +21,6 @@ const COINGECKO_URL = `https://api.coingecko.com/api/v3/coins/markets?vs_currenc
   COINGECKO_TO_CHARACTER,
 ).join(",")}&price_change_percentage=1h,24h,7d&sparkline=true`;
 
-/** Pistacio only trades on Solana, so its quote comes from DEX Screener. */
-const PISTACIO_URL =
-  "https://api.dexscreener.com/tokens/v1/solana/FZqdw6oSDCbHtKYxmhnfbi97SnyVy8jaYpdCoMrrjKa2";
-
 const SPARK_POINTS = 42;
 
 const FETCH_TIMEOUT_MS = 4_000;
@@ -129,7 +125,7 @@ export async function GET(): Promise<NextResponse<MarketApiResponse>> {
     updatedCount += 1;
   };
 
-  const [coins, pairs] = await Promise.all([getJson(COINGECKO_URL), getJson(PISTACIO_URL)]);
+  const coins = await getJson(COINGECKO_URL);
 
   for (const c of Array.isArray(coins) ? coins : []) {
     if (!isRecord(c) || typeof c.id !== "string") continue;
@@ -142,21 +138,6 @@ export async function GET(): Promise<NextResponse<MarketApiResponse>> {
       d7: c.price_change_percentage_7d_in_currency,
       volume: c.total_volume,
       spark: isRecord(c.sparkline_in_7d) ? c.sparkline_in_7d.price : undefined,
-    });
-  }
-
-  // The pool with the most money in it sets the price
-  const liquidity = (p: Record<string, unknown>) =>
-    isRecord(p.liquidity) && isFiniteNumber(p.liquidity.usd) ? p.liquidity.usd : 0;
-  const pool = (Array.isArray(pairs) ? pairs : [])
-    .filter(isRecord)
-    .sort((x, y) => liquidity(y) - liquidity(x))[0];
-  if (pool && isRecord(pool.priceChange)) {
-    put("pistacio", {
-      price: Number(pool.priceUsd),
-      h1: pool.priceChange.h1,
-      h24: pool.priceChange.h24,
-      volume: isRecord(pool.volume) ? pool.volume.h24 : undefined,
     });
   }
 

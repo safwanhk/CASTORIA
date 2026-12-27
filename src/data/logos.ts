@@ -7,7 +7,6 @@ export const CHARACTER_LOGOS: Record<string, string> = {
   wojak: "/logos/wojak.png",
   mog: "/logos/mog.png",
   popcat: "/logos/popcat.png",
-  pistacio: "/logos/pistacio-face.png",
   ansem: "/logos/ansem.png",
   trump: "/logos/trump.png",
   wif: "/logos/wif.png",

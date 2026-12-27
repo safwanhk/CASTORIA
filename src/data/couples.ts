@@ -46,12 +46,12 @@ export const COUPLES: RelationEdge[] = [
   },
   {
     a: "wojak",
-    b: "pistacio",
+    b: "ansem",
     status: "left_together",
     dates: 3,
     leftAt: "2026-11-28 19:40 UTC",
-    quoteA: "He made the feelings feel less lonely.",
-    quoteB: "We left holding the aux cord and the truth.",
+    quoteA: "He said every dip is a runway. I believed him.",
+    quoteB: "We left with one losing bet and zero regrets.",
     score: 9,
   },
 ];

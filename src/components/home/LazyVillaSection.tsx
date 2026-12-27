@@ -77,7 +77,7 @@ export function LazyVillaSection({ title, body, button }: HomeContent["stage"]) 
   const scale = useTransform(scrollYProgress, [0, 1], [0.965, 1]);
   const opacity = useTransform(scrollYProgress, [0, 1], [0.88, 1]);
 
-  const tickerIds = ["pistacio", "doge", "pepe"];
+  const tickerIds = ["bonk", "doge", "pepe"];
   const quickTickers = tickerIds
     .map((id) => world.characters.find((c) => c.id === id))
     .filter((c): c is NonNullable<typeof c> => Boolean(c));

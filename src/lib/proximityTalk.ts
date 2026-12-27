@@ -122,7 +122,7 @@ export function replyToUser(c: Character, userText: string): string {
     ];
     return a[h % a.length];
   }
-  if (/pepe|doge|wojak|mog|bonk|shib|popcat|pistacio|ansem|trump|chillguy|whale|\bwif\b/.test(t)) {
+  if (/pepe|doge|wojak|mog|bonk|shib|popcat|ansem|trump|chillguy|whale|\bwif\b/.test(t)) {
     const a = [
       `Name-dropping the cast? Bold. They can hear you.`,
       `Careful. Alliances shift every candle.`,

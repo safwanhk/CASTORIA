@@ -428,11 +428,6 @@ const PERSONAL_MOOD_LINES: Partial<
     angry: ["Pop. That meant NO. Chart ruined the bit. 😡"],
     hyped: ["Pop pop, greens. Keep up."],
   },
-  pistacio: {
-    angry: [
-      "Awkward-furious. Aux off. Chart on thin ice. 😡",
-    ],
-  },
 };
 
 export function hashId(id: string) {

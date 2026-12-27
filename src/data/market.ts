@@ -70,13 +70,6 @@ export const MOCK_MARKET: Record<CharacterId, MarketSnap> = {
     volume24h: 220_000_000,
     volatility: 0.49,
   },
-  pistacio: {
-    symbol: "PISTACIO",
-    price: 0.000116,
-    change24h: 53.55,
-    volume24h: 273_640,
-    volatility: 0.84,
-  },
   ansem: {
     symbol: "ANSEM",
     price: 0.012,

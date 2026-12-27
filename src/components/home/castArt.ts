@@ -17,7 +17,6 @@ export const CAST_ART: Record<string, CastArt> = {
   doge: figure("doge", 389),
   mog: figure("mog", 389),
   pepe: figure("pepe", 389),
-  pistacio: figure("pistacio", 386),
   popcat: figure("popcat", 291),
   shib: figure("shib", 389),
   trump: figure("trump", 380),

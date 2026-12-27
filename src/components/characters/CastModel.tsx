@@ -12,7 +12,7 @@ export const DRACO = "/draco/";
 /** Characters modelled in Blender: blender/castoria-cast.blend → export_web.py */
 const MODELLED = new Set([
   "doge", "pepe", "shib", "bonk", "wojak", "mog",
-  "popcat", "pistacio", "ansem", "trump", "wif", "chillguy", "whale",
+  "popcat", "ansem", "trump", "wif", "chillguy", "whale",
 ]);
 
 export const hasCastModel = (id: string) => MODELLED.has(id);

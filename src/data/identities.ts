@@ -59,13 +59,6 @@ export const IDENTITIES: Record<string, CharacterIdentity> = {
       "POPCAT turns silence into cliffhangers. Sync or get left in the loop.",
     bio: "Mouth open since forever. Timing is the whole romance.",
   },
-  pistacio: {
-    archetype: "The Unbothered Shell",
-    personality: "Round, green, quiet conviction, vertical candle energy.",
-    storyline:
-      "PISTACIO showed up with crazy volume and refused to move. Flies orbit, charts print.",
-    bio: "Freshly cracked and somehow everywhere. Holds through the silence.",
-  },
   ansem: {
     archetype: "The Black Bull",
     personality: "Bold, loud, loyal, always leaning forward.",

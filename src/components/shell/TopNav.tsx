@@ -44,7 +44,6 @@ export function TopNav({
   const brand = /candle\s*crush/i.test(s.siteName) ? "CASTORIA" : s.siteName;
 
   const links = [
-    { href: "/building", label: s.navBuilding ?? "Floors" },
     { href: "/villa", label: s.navVilla },
     { href: "/characters", label: s.navCharacters },
     { href: "/clash", label: s.navClash ?? s.navDates },

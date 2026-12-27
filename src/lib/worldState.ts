@@ -239,7 +239,7 @@ export function createStartWorld(): WorldState {
 }
 
 /** Housemates who moved out for good */
-const RETIRED = new Set<string>(["brett", "floki", "neiro", "andy", "spx"]);
+const RETIRED = new Set<string>(["brett", "floki", "neiro", "andy", "spx", "pistacio"]);
 
 /**
  * Worlds saved with the old line-up: the retired housemates leave with
@@ -265,7 +265,14 @@ function refreshLineup(world: WorldState): WorldState {
     ...world.characters.filter((c) => stays(c.id)),
     ...seed.characters.filter((c) => joined.has(c.id)),
   ];
-  world.couples = swap(world.couples, seed.couples);
+  const pair = (x: { a: string; b: string }) => [x.a, x.b].sort().join();
+  const lostPair = world.couples.some((x) => !stays(x.a, x.b));
+  const couples = swap(world.couples, seed.couples);
+  const paired = new Set(couples.map(pair));
+  // A pair that lost its partner is replaced by the one that took its place
+  world.couples = lostPair
+    ? [...couples, ...seed.couples.filter((x) => !paired.has(pair(x)))]
+    : couples;
   world.liveDates = swap(world.liveDates, seed.liveDates);
   const episodes = swap(world.episodes, seed.episodes);
   world.episodes = episodes.filter(
@@ -285,7 +292,7 @@ function refreshLineup(world: WorldState): WorldState {
   if (world.stats.movedIn === before)
     world.stats.movedIn = world.characters.length;
   // Untouched built-in texts that name someone who left
-  const mentions = (s: string) => /\b(BRETT|FLOKI|NEIRO|ANDY|SPX)\b/i.test(s);
+  const mentions = (s: string) => /\b(BRETT|FLOKI|NEIRO|ANDY|SPX|PISTACIO)\b/i.test(s);
   world.rules = world.rules.map((r) =>
     mentions(r.body) ? (seed.rules.find((x) => x.id === r.id) ?? r) : r,
   );

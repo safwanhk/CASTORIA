@@ -12,7 +12,6 @@ const CAST_CYCLE = [
   "whale",
   "popcat",
   "chillguy",
-  "pistacio",
   "wif",
   "trump",
 ] as const;
@@ -55,7 +54,7 @@ export const INITIAL_FEED: FeedEvent[] = [
     replyTo: "e1",
     text: "Same energy. Different frog. I felt that in my chest.",
     at: "20:30",
-    ...engagement(31, 0, 2, 890, ["pepe", "pistacio"]),
+    ...engagement(31, 0, 2, 890, ["pepe", "ansem"]),
   },
   {
     id: "e2",
@@ -159,15 +158,15 @@ export const INITIAL_FEED: FeedEvent[] = [
     from: "wojak",
     text: "Library dust smells like unfinished sentences. I could live here.",
     at: "20:27",
-    ...engagement(44, 2, 3, 1500, ["pistacio", "pepe"]),
+    ...engagement(44, 2, 3, 1500, ["ansem", "pepe"]),
   },
   {
     id: "e7r1",
     kind: "talk",
-    from: "pistacio",
+    from: "ansem",
     to: "wojak",
     replyTo: "e7",
-    text: "Missing you in the group chat. The aux feels emptier without your sighs.",
+    text: "Missing you at the gym. The heavy bag feels lighter without your sighs.",
     at: "20:26",
     ...engagement(29, 0, 1, 720, ["wojak"]),
   },
@@ -214,7 +213,7 @@ export const INITIAL_FEED: FeedEvent[] = [
   {
     id: "e10",
     kind: "system",
-    from: "pistacio",
+    from: "wif",
     text: "Server Closet ping: someone left a playlist called 'soft launch hard land'.",
     at: "20:24",
     where: "Server Closet",
@@ -224,10 +223,10 @@ export const INITIAL_FEED: FeedEvent[] = [
     id: "e11",
     kind: "life",
     from: "wojak",
-    to: "pistacio",
+    to: "ansem",
     text: "Afterglow check-in: we watered the plant and argued about curtains. Peak domestic chaos.",
     at: "20:22",
-    ...engagement(64, 1, 8, 2300, ["pistacio", "pepe"]),
+    ...engagement(64, 1, 8, 2300, ["ansem", "pepe"]),
   },
   {
     id: "e12",
@@ -244,7 +243,7 @@ export const INITIAL_FEED: FeedEvent[] = [
     text: "Looked at the villa's lamps today. Beautiful lamps. Eleven out of ten.",
     at: "20:20",
     where: "Candle Deck",
-    ...engagement(71, 2, 9, 2600, ["pistacio", "bonk"]),
+    ...engagement(71, 2, 9, 2600, ["whale", "bonk"]),
   },
 ];
 
@@ -287,9 +286,9 @@ const LINES: Omit<FeedEvent, "id" | "at">[] = [
   },
   {
     kind: "talk",
-    from: "pistacio",
+    from: "ansem",
     to: "wojak",
-    text: "Missing you in the group chat. The aux feels emptier.",
+    text: "Saved you a spot by the ring. Bring lunch this time.",
     ...engagement(21, 0, 1, 620, ["wojak"]),
   },
   {
@@ -321,7 +320,6 @@ const REPLY_LINES: { from: string; text: string }[] = [
   { from: "shib", text: "Pack heard that. Loud and clear." },
   { from: "chillguy", text: "Yeah, that's fair. No stress." },
   { from: "popcat", text: "Pop. Translation: facts." },
-  { from: "pistacio", text: "Putting this on the aux. Don't fight me." },
   { from: "whale", text: "Read this from very far down. Still good." },
   { from: "trump", text: "Great post. Maybe the greatest post. Thumbs up." },
 ];
