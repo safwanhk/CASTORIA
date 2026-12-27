@@ -270,201 +270,187 @@
   text-underline-offset: 3px;
 }
 
-/* -- Fly-through -- */
-.fly {
+/* -- Rooms -- */
+.rooms {
+  --move: 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  --slice: clamp(76px, 7vw, 112px);
+  --gap: 10px;
+  --wide: min(1400px, 100vw - var(--gutter) * 2);
+  /* An open room is this wide, and its picture never gets narrower */
+  --open: calc(var(--wide) - (var(--slice) + var(--gap)) * 3);
+  --tall: clamp(440px, calc(100svh - var(--top) - 72px), 700px);
+  display: grid;
+  align-content: center;
+  min-height: 100svh;
+  padding-block: calc(var(--top) + 24px) 40px;
+  background: #080618;
+}
+.rooms__row {
+  display: flex;
+  gap: var(--gap);
+  width: var(--wide);
+  height: var(--tall);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.rooms__room {
   position: relative;
-  height: 560svh;
-}
-.fly__view {
-  position: sticky;
-  top: 0;
-  height: 100svh;
+  flex: 0 0 var(--slice);
   overflow: hidden;
-  background: linear-gradient(var(--sky-top), var(--sky-mid) 60%, var(--sky-low));
+  border-radius: 22px;
+  background: linear-gradient(var(--sky-mid), var(--sky-low) 90%);
+  transition: flex-basis var(--move);
 }
-.fly__stop {
+.rooms__room[data-open="true"] { flex-basis: var(--open); }
+/* The picture keeps its size while the door slides open around it */
+.rooms__picture {
+  --pic: max(var(--open), var(--tall) * 1.7778);
+  position: absolute;
+  top: 0;
+  left: clamp(100% - var(--pic), 50% - var(--pic) * var(--focus), 0px);
+  width: var(--pic);
+  height: 100%;
+}
+.rooms__picture img { object-fit: cover; }
+.rooms__room::after {
   position: absolute;
   inset: 0;
+  background: #080618;
+  opacity: 0.5;
+  pointer-events: none;
+  transition: opacity 0.4s;
+  content: "";
+}
+.rooms__room:hover::after { opacity: 0.3; }
+.rooms__room[data-open="true"]::after { opacity: 0; }
+.rooms__door {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  padding: 0 0 26px;
+  border-radius: inherit;
+}
+.rooms__door span {
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  transition: opacity 0.3s 0.25s;
+}
+.home .rooms__door:focus-visible { outline-offset: -5px; }
+.rooms__room[data-open="true"] .rooms__door { pointer-events: none; }
+.rooms__room[data-open="true"] .rooms__door span { opacity: 0; transition: opacity 0.1s; }
+
+/* Laid out at full width, so nothing reflows while the door moves */
+.rooms__inside {
+  position: absolute;
+  z-index: 3;
+  inset: 0 auto 0 0;
+  width: var(--open);
   pointer-events: none;
 }
-.fly__stop:not(:first-child) {
-  visibility: hidden;
-}
-/* Always 16:9 and always covering the screen, so the openings line up */
-.fly__room {
-  --w: max(100vw, 177.78svh);
-  position: absolute;
-  top: calc(50% - var(--w) * 0.28125);
-  left: calc(50% - var(--w) / 2);
-  width: var(--w);
-  height: calc(var(--w) * 0.5625);
-  will-change: transform, opacity;
-}
-.fly__room[data-screen="true"] {
-  background: linear-gradient(var(--sky-top), var(--sky-mid) 60%, var(--sky-low));
-}
-.fly__people {
+.rooms__inside::before {
   position: absolute;
   inset: 0;
-  will-change: transform;
+  background: linear-gradient(to top right, rgba(8, 6, 24, 0.94), rgba(8, 6, 24, 0.5) 38%, transparent 62%);
+  opacity: 0;
+  transition: opacity 0.35s;
+  content: "";
 }
-.fly__who {
+.rooms__text {
   position: absolute;
+  inset: auto auto clamp(24px, 3vw, 44px) clamp(24px, 3vw, 44px);
+  display: grid;
+  gap: 26px;
+  justify-items: start;
+  width: min(430px, 50%);
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.15s, transform 0s 0.15s;
+}
+.rooms__name { color: #d5cff0; font-size: 16px; font-weight: 500; }
+.rooms__text h2 {
+  margin: 10px 0 14px;
+  font-size: clamp(2rem, 3.4vw, 3.3rem);
+}
+.rooms__text h2 + p { max-width: 38ch; color: #d5cff0; font-size: 16px; line-height: 1.5; }
+.rooms__go {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: #fff;
+  color: #140c33;
+  font-size: 15px;
+  font-weight: 600;
+}
+.rooms__go svg { transition: transform 0.25s var(--ease-out); }
+.rooms__go:hover svg { transform: translateX(4px); }
+.rooms__people {
+  position: absolute;
+  right: 5%;
+  bottom: 5%;
+  display: flex;
+  align-items: end;
+  height: 58%;
+}
+.rooms__who {
+  position: relative;
+  height: 100%;
   padding: 0;
-  pointer-events: auto;
-  transform: translateX(-50%);
+  opacity: 0;
+  transform: translateX(36px);
+  transition: opacity 0.15s, transform 0s 0.15s;
 }
-.fly__who::before {
+.rooms__who + .rooms__who { height: 94%; margin-left: -4%; }
+.rooms__who:first-child { z-index: 1; }
+.rooms__who::before {
   position: absolute;
-  inset: auto -12% -3%;
-  height: 11%;
+  inset: auto 0 -2%;
+  height: 8%;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(4, 2, 14, 0.75), transparent);
   content: "";
 }
-.fly__who img {
-  position: relative;
-  width: auto;
-  height: 100%;
-  max-width: none;
-  filter: brightness(0.9);
-  transform-origin: 50% 100%;
-  transition: transform 0.35s var(--ease-out);
-}
-.fly__who:hover img {
-  transform: scale(1.06);
-}
-.fly__front {
-  pointer-events: none;
-}
-.fly__say {
+.rooms__who img { position: relative; width: auto; height: 100%; max-width: none; }
+.rooms__tag {
   position: absolute;
   z-index: 1;
-  bottom: calc(100% + 10px);
-  left: 35%;
-  display: grid;
-  gap: 6px;
-  width: max-content;
-  max-width: 230px;
-  padding: 9px 14px;
-  border-radius: 16px;
-  background: #fff;
-  color: #140c33;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  display: flex;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(8, 6, 24, 0.86);
+  color: #fff;
   font-size: 14px;
-  line-height: 1.3;
-  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
   opacity: 0;
-  transform: scale(0.6);
-  transform-origin: 20px 100%;
-  transition:
-    opacity 0.2s,
-    transform 0.4s var(--ease-out);
+  transform: translate(-50%, 6px);
+  transition: opacity 0.2s, transform 0.2s var(--ease-out);
 }
-.fly__say::after {
-  position: absolute;
-  top: calc(100% - 6px);
-  left: 16px;
-  width: 12px;
-  height: 12px;
-  background: inherit;
-  content: "";
-  rotate: 45deg;
-}
-/* The talker's bubble opens to the left, the neighbour's to the right */
-.fly__who[data-talks="true"] { z-index: 1; }
-.fly__who[data-talks="true"] .fly__say {
-  right: 35%;
-  left: auto;
-  transform-origin: calc(100% - 20px) 100%;
-}
-.fly__who[data-talks="true"] .fly__say::after {
-  right: 16px;
-  left: auto;
-}
-.fly__stop[data-here="true"] .fly__say {
+.rooms__tag b { color: #ff9b9b; }
+.rooms__tag b[data-up="true"] { color: #6fe0ae; }
+.rooms__who:hover .rooms__tag,
+.rooms__who:focus-visible .rooms__tag { opacity: 1; transform: translate(-50%, 0); }
+
+.rooms__room[data-open="true"] .rooms__inside::before { opacity: 1; }
+.rooms__room[data-open="true"] :is(.rooms__text, .rooms__who) {
   opacity: 1;
   transform: none;
+  transition: opacity 0.45s 0.22s, transform var(--move) 0.22s;
 }
-.fly__say q {
-  font-size: 15px;
-  font-weight: 600;
-  quotes: none;
-}
-.fly__price {
-  display: flex;
-  gap: 7px;
-  white-space: nowrap;
-}
-.fly__price [data-up] { color: #c22f2f; font-weight: 600; }
-.fly__price [data-up="true"] { color: #0b7a4b; }
-
-.fly__text {
-  position: absolute;
-  bottom: clamp(28px, 7svh, 76px);
-  left: var(--gutter);
-  display: grid;
-  gap: 14px;
-  justify-items: start;
-  max-width: min(540px, 40vw);
-  transform-origin: 0 100%;
-  will-change: transform, opacity;
-}
-.fly__stop:not(:first-child) .fly__text {
-  opacity: 0;
-}
-.fly__stop[data-here="true"] .fly__text {
-  pointer-events: auto;
-}
-.fly__text::before {
-  position: absolute;
-  z-index: -1;
-  bottom: -80px;
-  left: calc(var(--gutter) * -1);
-  width: max(150%, 60vw);
-  height: 90svh;
-  background: radial-gradient(
-    farthest-side at 0 100%,
-    rgba(6, 4, 18, 0.94),
-    rgba(6, 4, 18, 0.74) 45%,
-    rgba(6, 4, 18, 0.3) 72%,
-    transparent
-  );
-  pointer-events: none;
-  content: "";
-}
-.fly__where {
-  color: var(--glow);
-  font-size: 18px;
-  font-weight: 600;
-}
-.fly__text h2 {
-  font-size: clamp(2.3rem, 4.5vw, 4.3rem);
-}
-.fly__text h2 + p {
-  max-width: 40ch;
-  color: #e4e0f7;
-  font-size: 17px;
-}
-.fly__go {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 6px;
-}
-.fly__go .btn { gap: 8px; }
-/* Neon catches the edge of the lens at full speed */
-.fly__rush {
-  position: absolute;
-  z-index: 9;
-  inset: 0;
-  background: radial-gradient(
-    ellipse 75% 75% at 50% 50%,
-    transparent 55%,
-    color-mix(in oklab, var(--neon) 55%, transparent) 105%
-  );
-  opacity: var(--rush, 0);
-  pointer-events: none;
-}
+.rooms__room[data-open="true"] .rooms__who + .rooms__who { transition-delay: 0.3s; }
+.rooms__room[data-open="true"] :is(.rooms__go, .rooms__who) { pointer-events: auto; }
 
 /* -- Cast -- */
 .cast {
@@ -798,6 +784,32 @@
   }
   .seasons ol > li::before { top: 0; left: -10px; }
 }
+/* Doors stack and open downwards */
+@media (max-width: 900px) {
+  .rooms {
+    --slice: 62px;
+    --gap: 8px;
+    --open: var(--wide);
+    --tall: clamp(390px, calc(100svh - var(--top) - 250px), 560px);
+    padding-block: calc(var(--top) + 16px) 24px;
+  }
+  .rooms__row { flex-direction: column; height: auto; }
+  .rooms__room { flex: none; height: var(--slice); border-radius: 18px; transition: height var(--move); }
+  .rooms__room[data-open="true"] { flex-basis: auto; height: var(--tall); }
+  .rooms__picture { top: 50%; height: var(--tall); translate: 0 -50%; }
+  .rooms__door { align-items: center; justify-content: start; padding: 0 20px; }
+  .rooms__door span { writing-mode: initial; rotate: none; }
+  .rooms__inside { inset: 0 0 auto; width: auto; height: var(--tall); }
+  .rooms__inside::before {
+    background: linear-gradient(rgba(8, 6, 24, 0.96), rgba(8, 6, 24, 0.84) 32%, transparent 58%);
+  }
+  .rooms__text { inset: 20px; align-content: space-between; width: auto; }
+  .rooms__text h2 { margin-block: 6px 10px; font-size: clamp(1.75rem, 7.6vw, 2.8rem); }
+  .rooms__people { right: 14px; bottom: 16px; height: 50%; }
+  /* The people need the room, so the link is just its arrow */
+  .rooms__go { width: 52px; min-height: 52px; padding: 0; justify-content: center; }
+  .rooms__go span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+}
 @media (max-width: 760px) {
   .hero {
     --name-top: 92px;
@@ -819,16 +831,6 @@
   .hero__logo { top: calc(14svh + var(--tower) * 0.53); }
   .hero__logo--pump { left: 9%; }
   .hero__logo--fomo { right: 9%; }
-  .fly__text {
-    right: var(--gutter);
-    max-width: none;
-  }
-  .fly__go .btn { flex: 1; }
-  .fly__text::before { width: 100vw; height: 66svh; }
-  .fly__say { max-width: 154px; font-size: 13px; }
-  .fly__who[data-talks="true"] .fly__say { right: 12%; }
-  .fly__cost { display: none; }
-  .fly__say q { font-size: 14px; }
   /* Swipe through the cast */
   .cast__row {
     justify-content: flex-start;
@@ -854,19 +856,4 @@
   }
   .tower[data-lit="intro"] .tower__on,
   .hero__logo img { animation: none; }
-  /* No camera move: the rooms are simply stacked */
-  .fly { height: auto; }
-  .fly__view { position: static; height: auto; }
-  .fly__stop,
-  .fly__stop:not(:first-child) {
-    position: relative;
-    height: 100svh;
-    overflow: hidden;
-    visibility: visible;
-  }
-  .fly__stop .fly__text,
-  .fly__stop .fly__say { opacity: 1 !important; }
-  .fly__stop .fly__say { transform: none; }
-  .fly__stop .fly__text { pointer-events: auto; }
-  .fly__rush { display: none; }
 }

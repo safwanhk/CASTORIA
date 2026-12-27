@@ -45,7 +45,7 @@ export function moodFeedEvent(
     hash = (hash * 31 + character.id.charCodeAt(i)) >>> 0;
   }
   const likes = Math.max(3, Math.round(reading.intensity * 40));
-  const likedPool = ["pepe", "bonk", "wojak", "mog", "floki", "doge"].filter(
+  const likedPool = ["pepe", "bonk", "wojak", "mog", "ansem", "doge"].filter(
     (id) => id !== character.id,
   );
   const likedBy = likedPool.slice(0, Math.min(3, Math.ceil(likes / 20)));

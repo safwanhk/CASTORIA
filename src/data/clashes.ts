@@ -47,25 +47,25 @@ export const CLASH_EPISODES: ClashEpisode[] = [
   },
   {
     id: "ep-2",
-    a: "brett",
+    a: "chillguy",
     b: "popcat",
     where: "commons",
     title: "Pop Court · The Commons",
     kind: "competition",
-    rivalry: "Dry wit vs perfect timing",
+    rivalry: "Zero effort vs perfect timing",
     reason: "Who owns the silence between beats.",
     narrative:
-      "BRETT brought fries and a worldview. POPCAT answered in pops. The Commons chose rhythm.",
+      "CHILLGUY brought fries and no opinion. POPCAT answered in pops. The Commons chose rhythm.",
     lines: [
-      { who: "brett", text: "Pop once for fries. Twice for fries and a worldview." },
+      { who: "chillguy", text: "Pop once if you want fries. Or don't. It's all good." },
       { who: "popcat", text: "Pop pop." },
-      { who: "brett", text: "Based. Extra crispy." },
+      { who: "chillguy", text: "Nice. Extra crispy, then." },
       { who: "popcat", text: "Pop. That one was for you." },
     ],
     verdictA: {
       score: 8,
       again: true,
-      text: "Timing is a personality. I lost politely.",
+      text: "I think I lost. Felt fine, though.",
     },
     verdictB: {
       score: 10,
@@ -104,19 +104,19 @@ export const CLASH_EPISODES: ClashEpisode[] = [
   {
     id: "ep-4",
     a: "mog",
-    b: "spx",
+    b: "trump",
     where: "dance-rug",
-    title: "Aura vs Belief · Dance Rug",
+    title: "Aura vs Podium · Dance Rug",
     kind: "season",
-    rivalry: "Selective cool vs loud conviction",
+    rivalry: "Total silence vs endless speech",
     reason: "Who defines the main character lighting.",
     narrative:
-      "MOG refused the mic. SPX turned the rug into a manifesto. The episode cut between silence and sermon.",
+      "MOG refused the mic. TRUMP brought his own. The episode cut between silence and speech.",
     lines: [
       { who: "mog", text: "I don't chase plots. Plots orbit." },
-      { who: "spx", text: "Belief is louder than orbit." },
+      { who: "trump", text: "Great rug. The best rug. I'm standing on it." },
       { who: "mog", text: "…" },
-      { who: "spx", text: "That silence? Still content." },
+      { who: "trump", text: "Speechless. Happens to everyone I meet." },
     ],
     verdictA: {
       score: 9,
@@ -126,7 +126,7 @@ export const CLASH_EPISODES: ClashEpisode[] = [
     verdictB: {
       score: 8,
       again: true,
-      text: "Converted three bystanders. Rematch on the roof.",
+      text: "Tremendous clash. Rematch on the roof, bigger rug.",
     },
   },
 ];

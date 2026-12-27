@@ -53,7 +53,7 @@ export const FLOOR_SPACES: Record<FloorId, FloorSpace> = {
     wallColor: "#2a221c",
     accent: "#f0b45a",
     fog: "#0c0a08",
-    residents: ["doge", "neiro", "pistacio"],
+    residents: ["doge", "wif", "pistacio"],
     zones: [
       {
         id: "desk",
@@ -104,7 +104,7 @@ export const FLOOR_SPACES: Record<FloorId, FloorSpace> = {
     wallColor: "#262018",
     accent: "#ff5c39",
     fog: "#0b0908",
-    residents: ["doge", "pepe", "shib", "bonk", "brett", "popcat", "mog", "floki"],
+    residents: ["doge", "pepe", "shib", "bonk", "chillguy", "popcat", "mog", "ansem"],
     zones: [
       {
         id: "commons",
@@ -224,7 +224,7 @@ export const FLOOR_SPACES: Record<FloorId, FloorSpace> = {
     wallColor: "#2a1418",
     accent: "#ff5c8a",
     fog: "#0c0708",
-    residents: ["pepe", "bonk", "brett", "popcat", "spx", "shib"],
+    residents: ["pepe", "bonk", "chillguy", "popcat", "whale", "shib"],
     zones: [
       {
         id: "ring",
@@ -275,7 +275,7 @@ export const FLOOR_SPACES: Record<FloorId, FloorSpace> = {
     wallColor: "#1a242c",
     accent: "#7ec8e3",
     fog: "#070b10",
-    residents: ["spx", "floki", "wojak", "neiro"],
+    residents: ["whale", "trump", "wojak", "wif"],
     zones: [
       {
         id: "dome",
@@ -325,7 +325,7 @@ export const FLOOR_SPACES: Record<FloorId, FloorSpace> = {
     wallColor: "#2a2218",
     accent: "#6ed9a0",
     fog: "#0a0908",
-    residents: ["doge", "spx", "shib", "brett", "pepe", "bonk"],
+    residents: ["doge", "whale", "shib", "chillguy", "pepe", "bonk"],
     zones: [
       {
         id: "stage",

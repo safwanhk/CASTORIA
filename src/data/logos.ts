@@ -4,19 +4,19 @@ export const CHARACTER_LOGOS: Record<string, string> = {
   pepe: "/logos/pepe.png",
   shib: "/logos/shib.png",
   bonk: "/logos/bonk.png",
-  floki: "/logos/floki.png",
   wojak: "/logos/wojak.png",
   mog: "/logos/mog.png",
   popcat: "/logos/popcat.png",
-  neiro: "/logos/neiro.png",
-  brett: "/logos/brett.png",
-  pistacio: "/logos/pistacio.png",
-  andy: "/logos/andy.png",
-  spx: "/logos/spx.png",
+  pistacio: "/logos/pistacio-face.png",
+  ansem: "/logos/ansem.png",
+  trump: "/logos/trump.png",
+  wif: "/logos/wif.png",
+  chillguy: "/logos/chillguy.png",
+  whale: "/logos/whale.png",
 };
 
 /** Cache-bust so browsers pick up replaced logo files. */
-export const LOGO_VERSION = "castoria-portrait-3";
+export const LOGO_VERSION = "castoria-portrait-5";
 
 export function characterLogoSrc(id: string): string | undefined {
   const path = CHARACTER_LOGOS[id];

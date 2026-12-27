@@ -3,20 +3,21 @@ import { MOCK_MARKET } from "@/data/market";
 import type { CharacterId, MarketSnap } from "@/lib/types";
 
 const COINGECKO_URL =
-  "https://api.coingecko.com/api/v3/simple/price?ids=dogecoin,pepe,shiba-inu,bonk,floki,wojak,mog-coin,popcat,neiro-3,based-brett,spx6900&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=true";
+  "https://api.coingecko.com/api/v3/simple/price?ids=dogecoin,pepe,shiba-inu,bonk,wojak,mog-coin,popcat,the-black-bull,official-trump,dogwifcoin,chill-guy,the-white-whale&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=true";
 
 const COINGECKO_TO_CHARACTER: Record<string, CharacterId> = {
   dogecoin: "doge",
   pepe: "pepe",
   "shiba-inu": "shib",
   bonk: "bonk",
-  floki: "floki",
   wojak: "wojak",
   "mog-coin": "mog",
   popcat: "popcat",
-  "neiro-3": "neiro",
-  "based-brett": "brett",
-  spx6900: "spx",
+  "the-black-bull": "ansem",
+  "official-trump": "trump",
+  dogwifcoin: "wif",
+  "chill-guy": "chillguy",
+  "the-white-whale": "whale",
 };
 
 const FETCH_TIMEOUT_MS = 4_000;

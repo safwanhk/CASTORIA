@@ -27,7 +27,6 @@ import {
 } from "@/lib/worldSchema";
 
 export const WORLD_STORAGE_KEY = "candle-crush.world.v6";
-const ANDY_KEY = "candle-crush.andy-joined";
 const LEGACY_STORAGE_KEY = "candle-crush.world.v4";
 const LEGACY_STORAGE_KEY_V2 = "candle-crush.world.v3";
 const LEGACY_STORAGE_KEY_V1 = "candle-crush.world.v2";
@@ -164,7 +163,7 @@ export function createSeedWorld(): WorldState {
       {
         id: "r1",
         title: "The residents are meme legends.",
-        body: "DOGE, PEPE, SHIB, BONK, FLOKI and friends live in the building as fictional characters, not as financial products.",
+        body: "DOGE, PEPE, SHIB, BONK, WIF and friends live in the building as fictional characters, not as financial products.",
       },
       {
         id: "r2",
@@ -234,7 +233,68 @@ export function markWorldPublished(version: string) {
 }
 
 export function createStartWorld(): WorldState {
-  return published ? structuredClone(published.data) : createSeedWorld();
+  return published
+    ? refreshLineup(structuredClone(published.data))
+    : createSeedWorld();
+}
+
+/** Housemates who moved out for good */
+const RETIRED = new Set<string>(["brett", "floki", "neiro", "andy", "spx"]);
+
+/**
+ * Worlds saved with the old line-up: the retired housemates leave with
+ * everything they said, and the new ones move in. A world that no longer
+ * holds any of them is left alone, so admin edits stick.
+ */
+function refreshLineup(world: WorldState): WorldState {
+  if (!world.characters.some((c) => RETIRED.has(c.id))) return world;
+  const seed = createSeedWorld();
+  const before = world.characters.length;
+  const had = new Set(world.characters.map((c) => c.id));
+  const joined = new Set(
+    seed.characters.map((c) => c.id).filter((id) => !had.has(id)),
+  );
+  const stays = (...ids: (string | undefined)[]) =>
+    !ids.some((id) => id && RETIRED.has(id));
+  const swap = <T extends { a: string; b: string }>(saved: T[], fresh: T[]) => [
+    ...saved.filter((x) => stays(x.a, x.b)),
+    ...fresh.filter((x) => joined.has(x.a) || joined.has(x.b)),
+  ];
+
+  world.characters = [
+    ...world.characters.filter((c) => stays(c.id)),
+    ...seed.characters.filter((c) => joined.has(c.id)),
+  ];
+  world.couples = swap(world.couples, seed.couples);
+  world.liveDates = swap(world.liveDates, seed.liveDates);
+  const episodes = swap(world.episodes, seed.episodes);
+  world.episodes = episodes.filter(
+    (e, i) => episodes.findIndex((x) => x.id === e.id) === i,
+  );
+  const kept = world.feed
+    .filter((e) => stays(e.from, e.to))
+    .map((e) => ({ ...e, likedBy: e.likedBy?.filter((id) => stays(id)) }));
+  const keptIds = new Set(kept.map((e) => e.id));
+  world.feed = [
+    ...kept.filter((e) => !e.replyTo || keptIds.has(e.replyTo)),
+    ...seed.feed.filter((e) => joined.has(e.from) && !keptIds.has(e.id)),
+  ].slice(0, 80);
+  // Keep the headline counts honest unless an admin set their own
+  if (world.stats.residents === before)
+    world.stats.residents = world.characters.length;
+  if (world.stats.movedIn === before)
+    world.stats.movedIn = world.characters.length;
+  // Untouched built-in texts that name someone who left
+  const mentions = (s: string) => /\b(BRETT|FLOKI|NEIRO|ANDY|SPX)\b/i.test(s);
+  world.rules = world.rules.map((r) =>
+    mentions(r.body) ? (seed.rules.find((x) => x.id === r.id) ?? r) : r,
+  );
+  world.news = world.news.map((n) =>
+    mentions(n.headline + n.blurb)
+      ? (seed.news.find((x) => x.id === n.id) ?? n)
+      : n,
+  );
+  return world;
 }
 
 type Listener = () => void;
@@ -259,20 +319,10 @@ function readStorage(): WorldState | null {
     if (!raw) return null;
     const parsed = parseWorldState(JSON.parse(raw));
     if (!parsed) return null;
-    const cleaned = sanitizeWorldNumerics(parsed) as WorldState;
+    const cleaned = refreshLineup(
+      sanitizeWorldNumerics(parsed) as WorldState,
+    );
     const seed = createStartWorld();
-    // Andy moved back in: add him once to worlds saved before that
-    if (!localStorage.getItem(ANDY_KEY)) {
-      const andy = seed.characters.find((c) => c.id === "andy");
-      if (andy && !cleaned.characters.some((c) => c.id === "andy")) {
-        const before = cleaned.characters.length;
-        cleaned.characters.push(andy);
-        // Keep the headline counts honest unless an admin set their own
-        if (cleaned.stats.residents === before) cleaned.stats.residents++;
-        if (cleaned.stats.movedIn === before) cleaned.stats.movedIn++;
-      }
-      localStorage.setItem(ANDY_KEY, "1");
-    }
     cleaned.characters = enrichCast(cleaned.characters);
     cleaned.site = {
       ...seed.site,

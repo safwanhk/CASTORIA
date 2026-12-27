@@ -61,7 +61,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
       <TopNav compact={isEnter} overlay={isHome} />
       <main
         id="main-content"
-        className={isHome ? "home-main min-h-0 flex-1" : "min-h-0 flex-1"}
+        className={isHome ? "home-main flex-[1_0_auto]" : "min-h-0 flex-1"}
         style={
           isImmersive
             ? { height: "calc(100% - var(--top))" }

@@ -24,14 +24,14 @@ BONES = ["root", "hips", "spine", "chest", "neck", "head", "upperArm0", "foreArm
          "upperArm1", "foreArm1", "hand1", "thigh1", "shin1", "foot1", "toe1", "cape", "tail", "prop"]
 IX = {n: i for i, n in enumerate(BONES)}
 LIMIT = 16000  # triangles per character
-SITTERS = {"NEIRO": (0.80, 0.96), "POPCAT": (0.50, 0.74)}  # height over which body turns into head
+SITTERS = {"NEIRO": (0.80, 0.96), "POPCAT": (0.50, 0.74), "PISTACIO": (0.58, 0.96)}  # height over which body turns into head
 
 # Joints in Blender metres, side 1 is +X. Keep in step with toyRig.ts
 BODY = dict(shoulder=(0.19, 0.985), wrist=(0.448, 0.695), elbow=0.20, hip=0.56, knee=0.34)
 COIN = dict(shoulder=(0.35, 1.0), wrist=(0.515, 0.76), elbow=0.13, hip=0.67, knee=0.39)
 
-RIGID = [(r"Medallion|Badge|Brooch|Clasps|Cape_Collar", "chest"), (r"^Bat$", "prop"), (r"Tail", "tail")]
-HEAD = r"Head|Hair|Eye|Iris|Pupil|Brow|Mouth|Nose|Lips|Tongue$|Teeth|Muzzle|Sunglasses|Cap(_|$)|Helmet|Horn|Lines|Ear_"
+RIGID = [(r"Medallion|Badge|Brooch|Clasps|Cape_Collar", "chest"), (r"^Bat$", "prop"), (r"Tail|Flies", "tail")]
+HEAD = r"Head|Hair|Eye|Iris|Pupil|Brow|Mouth|Nose|Lips|Tongue$|Teeth|Muzzle|Sunglasses|Cap(_|$)|Helmet|Horn|Lines|Ear_|Beanie|Spout"
 ARM = r"^(Hand|Glove|Glove_Cuff|Bracer|Arm)_"
 OVERLAY = r"Stripe|Zip|Print|Badge|Pocket|Drawstring|Panels|Toecap|Lines?$|Mouth|Chain|Medallion_Letter|Letters|Buckle_|Highlight|Tag_NEIRO|Patch|Lips"
 
@@ -66,7 +66,7 @@ def weights(char, name, P):
             return W
     if char in SITTERS:
         a, b = SITTERS[char]
-        h = one if re.search(r"Eye|Iris|Pupil|Nose|Tongue|Teeth|Muzzle|Ear_", part) else one * 0 if re.search(r"Toe|Tag|Collar", part) else step(a, b, z)
+        h = one if re.search(r"Eye|Iris|Pupil|Nose|Tongue|Teeth|Muzzle|Ear_|Lips|Drool", part) else one * 0 if re.search(r"Toe|Tag|Collar", part) else step(a, b, z)
         W[:, IX["head"]] = h
         W[:, IX["hips"]] = 1 - h
         return W

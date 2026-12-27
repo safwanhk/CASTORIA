@@ -35,7 +35,7 @@ const LEGS = {
   seatRise: 0.1,
 };
 
-const PLUSH: ToyBody = {
+export const TOY_BODY: ToyBody = {
   ...LEGS,
   hipY: 0.56,
   thigh: 0.22,
@@ -52,26 +52,6 @@ const PLUSH: ToyBody = {
   tail: [0, 0.6, -0.17],
 };
 
-/** SPX is a coin on long limbs */
-const COIN: ToyBody = {
-  ...LEGS,
-  hipY: 0.67,
-  thigh: 0.28,
-  shin: 0.27,
-  stride: 0.74,
-  splay: 0.34,
-  fold: 0.8,
-  shoulder: [0.35, 1],
-  upperArm: 0.13,
-  foreArm: 0.161,
-  armAngle: 0.602,
-  neckY: 1.05,
-  headY: 1.12,
-  capeY: 1.1,
-  tail: [0, 0.6, -0.17],
-};
-
-export const toyBody = (id: string): ToyBody => (id === "spx" ? COIN : PLUSH);
 
 export type ToyBones = CastBones &
   Record<"cape" | "tail" | "prop", THREE.Bone>;
@@ -130,8 +110,8 @@ export const SITTERS: Record<
   string,
   { neck: number; tail: [number, number, number]; hop: number }
 > = {
-  neiro: { neck: 0.88, tail: [-0.02, 0.15, -0.28], hop: 0.5 },
   popcat: { neck: 0.62, tail: [0.04, 0.1, -0.17], hop: 0.42 },
+  pistacio: { neck: 0.72, tail: [0.09, 1.48, 0], hop: 0.36 },
 };
 
 export function createSitterSkeleton(order: string[], id: string) {

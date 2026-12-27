@@ -11,17 +11,17 @@ const figure = (id: string, width: number): CastArt => ({
  * rendered from blender/castoria-cast.blend and share one floor and scale.
  */
 export const CAST_ART: Record<string, CastArt> = {
-  andy: figure("andy", 388),
+  ansem: figure("ansem", 389),
   bonk: figure("bonk", 519),
-  brett: figure("brett", 388),
+  chillguy: figure("chillguy", 389),
   doge: figure("doge", 389),
-  floki: figure("floki", 391),
   mog: figure("mog", 389),
-  neiro: figure("neiro", 258),
   pepe: figure("pepe", 389),
+  pistacio: figure("pistacio", 386),
   popcat: figure("popcat", 291),
   shib: figure("shib", 389),
-  spx: figure("spx", 416),
+  trump: figure("trump", 380),
+  whale: figure("whale", 389),
+  wif: figure("wif", 389),
   wojak: figure("wojak", 389),
-  pistacio: { src: "/home/cast/pistacio.webp", width: 181, height: 309 },
 };

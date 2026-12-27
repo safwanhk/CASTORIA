@@ -479,8 +479,8 @@ const TOUR: Record<TourRoom, readonly [Spot, Spot]> = {
     { ...onSofa(0.95, -3.7, -0.25, -0.05), via: { x: 1.15, z: -1.7 } },
   ],
   "pump-arcade": [
-    { x: -2.42, z: -1.67, yaw: -PI / 2, activity: "play" },
-    { x: -2.42, z: -2.49, yaw: -PI / 2, activity: "play" },
+    { x: -2.42, z: -1.6, yaw: -PI / 2, activity: "play" },
+    { x: -2.42, z: -2.62, yaw: -PI / 2, activity: "play" },
   ],
   "candle-deck": [
     { ...onSofa(-2.2, -3.9, 0, 0.1), via: { x: -1.95, z: -1.6 } },

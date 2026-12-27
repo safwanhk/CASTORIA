@@ -11,7 +11,8 @@ import time
 import bpy
 import charkit as K
 
-ORDER = ["DOGE", "PEPE", "SHIB", "BONK", "FLOKI", "WOJAK", "MOG", "POPCAT", "NEIRO", "BRETT", "ANDY", "SPX"]
+ORDER = ["DOGE", "PEPE", "SHIB", "BONK", "FLOKI", "WOJAK", "MOG", "POPCAT", "NEIRO", "BRETT", "ANDY", "SPX",
+         "ANSEM", "TRUMP", "WIF", "CHILLGUY", "WHALE", "PISTACIO"]
 SPACING = 1.8
 SCENE, CAST = "Castoria Cast", "CASTORIA_CHARACTERS"
 
@@ -56,7 +57,7 @@ def rebuild(name):
     t = time.time()
     scene()
     remove(name)
-    for m in ("doge", "wardrobe", "hounds", "popcat", name.lower()):
+    for m in ("doge", "wardrobe", "hounds", "street", "popcat", name.lower()):
         mod = importlib.reload(importlib.import_module(m))
     mod.build(ORDER.index(name) * SPACING, bpy.data.collections[CAST])
     obs = parts(name)
@@ -112,7 +113,7 @@ def shot(name, view, folder):
     for o in hidden:
         o.hide_render = True
     v = dict(VIEWS[view])
-    z = {"POPCAT": 1.02, "NEIRO": 1.12, "SPX": 1.05}.get(name)
+    z = {"POPCAT": 1.02, "PISTACIO": 1.10, "NEIRO": 1.12, "SPX": 1.05}.get(name)
     if z and view in ("face", "eyes"):
         v.update(height=z + 0.05, aim=z, dist=2.7 if name == "SPX" else 2.3)
     K.shoot(bpy.data.objects["Camera_Cast"], os.path.join(folder, f"{name.lower()}-{view}.png"), x=x, **v)

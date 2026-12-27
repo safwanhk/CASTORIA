@@ -14,7 +14,7 @@ import {
   createToySkeleton,
   GLOVE_FIT,
   SITTERS,
-  toyBody,
+  TOY_BODY,
 } from "@/components/villa/villa3d/characters/toyRig";
 
 /**
@@ -79,7 +79,7 @@ export class ToyFigure implements VillaFigure {
       this.group.add(bones.hips);
       this.drive = (input, dt) => motion.update(input, bones, dt);
     } else {
-      const body = toyBody(id);
+      const body = TOY_BODY;
       const { bones, skeleton } = createToySkeleton(order, body);
       const motion = new CastMotion(seed, body);
       this.skeleton = skeleton;

@@ -11,8 +11,8 @@ export const BREAKING_NEWS: NewsItem[] = [
   {
     id: "n2",
     tag: "RUMOR",
-    headline: "SPX writing vows on a napkin (unconfirmed)",
-    blurb: "Shib neither confirms nor denies. Candle Deck candles flickered twice, experts say vibes.",
+    headline: "White Whale seen near the pool, water level up two metres",
+    blurb: "Shib handed out towels. Three residents set price alerts. The whale says it was one small splash.",
     at: "19:58 UTC",
   },
   {

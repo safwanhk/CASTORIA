@@ -48,7 +48,7 @@ export const homeContentSchema = z.object({
     .array(z.object({ id: z.enum(SECTION_IDS), on: z.boolean() }))
     .length(SECTION_IDS.length)
     .refine((o) => new Set(o.map((s) => s.id)).size === o.length),
-  /** Top floor first, the way the camera flies down. */
+  /** Top floor first. */
   tour: z.object({ floors: z.array(floor).length(4) }),
   cast: z.object({
     title: text(60),
@@ -121,8 +121,8 @@ export const DEFAULT_HOME: HomeContent = {
     title: "Meet the housemates",
     body: "Pick someone to see how today's chart is treating them.",
     ids: [
-      "doge", "pepe", "bonk", "brett", "popcat", "mog",
-      "shib", "floki", "neiro", "wojak", "andy", "spx", "pistacio",
+      "doge", "pepe", "bonk", "popcat", "mog", "shib", "wojak",
+      "ansem", "trump", "wif", "chillguy", "whale", "pistacio",
     ],
   },
   stage: {
@@ -136,7 +136,7 @@ export const DEFAULT_HOME: HomeContent = {
     matches: [
       { a: "pepe", b: "doge", reason: "Who wore the crown first?" },
       { a: "bonk", b: "shib", reason: "One pack. Two alphas." },
-      { a: "mog", b: "spx", reason: "Too cool to care against too serious to blink." },
+      { a: "ansem", b: "whale", reason: "One charges. One makes waves." },
     ],
   },
   seasons: {
@@ -183,5 +183,29 @@ export function readHomeContent(raw: unknown): HomeContent | null {
         : value;
   }
   const result = homeContentSchema.safeParse(merged);
-  return result.success ? result.data : null;
+  return result.success ? refreshCast(result.data) : null;
+}
+
+const RETIRED = ["brett", "floki", "neiro", "andy", "spx"];
+
+/** A page saved with the old line-up gets the new housemates in their place. */
+function refreshCast(home: HomeContent): HomeContent {
+  const { ids } = home.cast;
+  const { matches } = home.clash;
+  const gone = (id: string) => RETIRED.includes(id);
+  if (!ids.some(gone) && !matches.some((m) => gone(m.a) || gone(m.b))) return home;
+  const kept = ids.filter((id) => !gone(id));
+  return {
+    ...home,
+    cast: {
+      ...home.cast,
+      ids: [...kept, ...DEFAULT_HOME.cast.ids.filter((id) => !ids.includes(id))],
+    },
+    clash: {
+      ...home.clash,
+      matches: matches.map((m, i) =>
+        gone(m.a) || gone(m.b) ? (DEFAULT_HOME.clash.matches[i] ?? DEFAULT_HOME.clash.matches[0]) : m,
+      ),
+    },
+  };
 }

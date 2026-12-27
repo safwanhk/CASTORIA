@@ -18,7 +18,7 @@ type PanelId = "hero" | HomeSectionId;
 
 const PANEL_LABEL: Record<PanelId, string> = {
   hero: "Top of the page",
-  tour: "Fly-through",
+  tour: "Rooms",
   cast: "Housemates",
   stage: "Live villa",
   clash: "Pick a side",

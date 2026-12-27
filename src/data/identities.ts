@@ -38,13 +38,6 @@ export const IDENTITIES: Record<string, CharacterIdentity> = {
       "BONK treats every silence like a setup. Helmets recommended, feelings optional.",
     bio: "Cartoon physics with manners. If the vibe dips, the bat comes out.",
   },
-  floki: {
-    archetype: "The Adventurer",
-    personality: "Curious, bold, myth-minded, horizon over comfort.",
-    storyline:
-      "FLOKI keeps packing for Valhalla-adjacent side quests. Maps before breakfast.",
-    bio: "Viking puppy energy. Love letters that sound like voyage logs.",
-  },
   wojak: {
     archetype: "The Feeler",
     personality: "Sincere, sensitive, quietly intense, captions later.",
@@ -66,20 +59,6 @@ export const IDENTITIES: Record<string, CharacterIdentity> = {
       "POPCAT turns silence into cliffhangers. Sync or get left in the loop.",
     bio: "Mouth open since forever. Timing is the whole romance.",
   },
-  neiro: {
-    archetype: "The Soft Launch",
-    personality: "Gentle, observant, warm, tiny wins, medium miracles.",
-    storyline:
-      "NEIRO notices the details everyone else scrolls past. Soft light, hard loyalty.",
-    bio: "New dog, old soul. Photographs of ordinary magic welcome.",
-  },
-  brett: {
-    archetype: "The Dry Wit",
-    personality: "Based takes, soft delivery, roast with a door held open.",
-    storyline:
-      "BRETT keeps it light until it matters, then keeps it lighter on purpose.",
-    bio: "Blue-hour philosopher. Remembers weird details. No performative cruelty.",
-  },
   pistacio: {
     archetype: "The Unbothered Shell",
     personality: "Round, green, quiet conviction, vertical candle energy.",
@@ -87,19 +66,40 @@ export const IDENTITIES: Record<string, CharacterIdentity> = {
       "PISTACIO showed up with crazy volume and refused to move. Flies orbit, charts print.",
     bio: "Freshly cracked and somehow everywhere. Holds through the silence.",
   },
-  andy: {
-    archetype: "The Co-Star",
-    personality: "Supportive, awkward-fun, loyal, aux and apology ready.",
+  ansem: {
+    archetype: "The Black Bull",
+    personality: "Bold, loud, loyal, always leaning forward.",
     storyline:
-      "ANDY refuses background status. Mutual main-character moments only.",
-    bio: "Always somehow in the group chat. Looking for a co-star, not an audience.",
+      "ANSEM only knows one direction. The gym bets on him, and he bets on everything.",
+    bio: "Bronze horns, blue shades, gold chain. Charges first, checks the chart after.",
   },
-  spx: {
-    archetype: "The Believer",
-    personality: "Convicted, loud-kind, manifesto-coded, wonder over irony.",
+  trump: {
+    archetype: "The Showman",
+    personality: "Grand, certain, allergic to understatement.",
     storyline:
-      "SPX treats belief like cologne. The Candle Deck is a pulpit and a dance floor.",
-    bio: "Conviction as personality. Quiet walks where nobody sells anything.",
+      "TRUMP turned the Candle Deck into a stage. Every candle gets a review, and every review is glowing.",
+    bio: "A cartoon in a navy suit and a very long tie. Thumbs up, spotlight on.",
+  },
+  wif: {
+    archetype: "The One With the Hat",
+    personality: "Sweet, simple, proud, warm-headed.",
+    storyline:
+      "Everybody wants to know what's under the hat. WIF isn't telling, and the villa can't cope.",
+    bio: "A dog. A pink knitted hat. Somehow that's the whole story, and it's enough.",
+  },
+  chillguy: {
+    archetype: "The Unbothered Friend",
+    personality: "Calm, kind, slow to react, impossible to rattle.",
+    storyline:
+      "CHILLGUY sat down on the villa sofa on day one. Every storm in the house ends up beside him.",
+    bio: "Hands in pockets, half a smile. The person you sit next to when it's all too much.",
+  },
+  whale: {
+    archetype: "The Big Mover",
+    personality: "Gentle, deep, patient, heavier than intended.",
+    storyline:
+      "WHITE WHALE wants a quiet life, but every small step sends a wave through the building.",
+    bio: "Soft voice, big splash. Watches the tide from the observatory.",
   },
 };
 

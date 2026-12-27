@@ -373,12 +373,6 @@ const PERSONAL_MOOD_LINES: Partial<
     ],
     salty: ["Quietly furious in the stacks. Caption later."],
   },
-  floki: {
-    angry: [
-      "My saga just took a red chapter. I am NOT sailing calm. 😡",
-      "{pct}. The horizon owes me an apology.",
-    ],
-  },
   bonk: {
     angry: [
       "I will bonk the chart. Respectfully. Violently. 😡",
@@ -398,33 +392,45 @@ const PERSONAL_MOOD_LINES: Partial<
       "Army energy but the candle is a rival.",
     ],
   },
-  spx: {
+  ansem: {
     angry: [
-      "Conviction does not mean I enjoy {pct}. I am loud-mad. 😡",
-      "Manifesto addendum: red candles are personal.",
+      "Who painted my chart red? RED? You know I'm a bull. 😡",
+      "{pct}. I'm not mad. I'm lowering my horns. 😡",
     ],
-    ecstatic: ["Belief paid rent today. {pct}. Wonder unlocked."],
+    ecstatic: ["{pct}! STAMPEDE! Everybody move the furniture!"],
+  },
+  trump: {
+    angry: [
+      "{pct}? Very unfair candle. Worst candle I've seen today. 😡",
+      "I asked for green. I was very clear about the green. 😡",
+    ],
+    ecstatic: ["{pct}. Tremendous. They said it couldn't be done. It's green."],
+  },
+  wif: {
+    angry: [
+      "Pulled the hat over my eyes. Wake me when {pct} is over. 😡",
+    ],
+    hyped: ["Hat's on. Chart's up. Good day."],
+  },
+  chillguy: {
+    angry: [
+      "{pct}. Okay. I did raise one eyebrow. 😡",
+    ],
+    ecstatic: ["{pct}? Oh, nice."],
+  },
+  whale: {
+    angry: [
+      "{pct}. That wasn't me. Why does everyone look at me? 😡",
+    ],
+    ecstatic: ["{pct}. I barely moved. The water did the rest."],
   },
   popcat: {
     angry: ["Pop. That meant NO. Chart ruined the bit. 😡"],
     hyped: ["Pop pop, greens. Keep up."],
   },
-  brett: {
-    angry: [
-      "Based take: this dump is rude and I am roasting it live. 😡",
-    ],
-  },
   pistacio: {
     angry: [
       "Awkward-furious. Aux off. Chart on thin ice. 😡",
-    ],
-  },
-  andy: {
-    angry: ["Took the group photo without me and dumped {pct}? Rude. 😡"],
-  },
-  neiro: {
-    angry: [
-      "Tiny wins cancelled. Medium rage active. {pct}. 😡",
     ],
   },
 };

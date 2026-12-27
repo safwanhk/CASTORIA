@@ -7,7 +7,7 @@ import { CastLineup } from "@/components/home/CastLineup";
 import { FaceOff } from "@/components/home/FaceOff";
 import { LastRoom } from "@/components/home/LastRoom";
 import { LazyVillaSection } from "@/components/home/LazyVillaSection";
-import { FlyThrough } from "@/components/home/FlyThrough";
+import { Rooms } from "@/components/home/Rooms";
 import { Seasons } from "@/components/home/Seasons";
 import { TowerHero } from "@/components/home/TowerHero";
 import { readHomeContent, type HomeContent, type HomeSectionId } from "@/lib/homeContent";
@@ -66,7 +66,7 @@ export function HomePage({ content }: { content: HomeContent }) {
   const c = useEditorPreview(content);
 
   const sections: Record<HomeSectionId, ReactNode> = {
-    tour: <FlyThrough floors={c.tour.floors} />,
+    tour: <Rooms floors={c.tour.floors} />,
     cast: <CastLineup {...c.cast} />,
     stage: <LazyVillaSection {...c.stage} />,
     clash: <FaceOff key={JSON.stringify(c.clash.matches)} {...c.clash} />,
