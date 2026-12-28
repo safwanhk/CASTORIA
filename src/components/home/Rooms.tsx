@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Coffee, Dumbbell, Martini, Sofa } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { CastFigureImage } from "@/components/home/CastFigureImage";
+import { FloorScene } from "@/components/home/FloorScene";
 import { useWorld } from "@/context/WorldContext";
 import { MOCK_MARKET } from "@/data/market";
 import { useLiveMarket } from "@/hooks/useLiveMarket";
@@ -12,13 +12,12 @@ import type { HomeContent } from "@/lib/homeContent";
 
 type Guest = { id: string; says: string };
 
-/** Top floor first, like the buttons in the lift. */
-const ROOMS: { level: number; image: string; focus: string; glow: string; guests: [Guest, Guest] }[] = [
+/** Top floor first, in the same order as the texts in the CMS. */
+const FLOORS: { level: number; look: string; Icon: typeof Coffee; guests: [Guest, Guest] }[] = [
   {
     level: 3,
-    image: "/home/rooms/sky.webp",
-    focus: "50%",
-    glow: "#8f7bff",
+    look: "sky",
+    Icon: Martini,
     guests: [
       { id: "mog", says: "Sunglasses stay on. Even at night." },
       { id: "popcat", says: "Pop. That's my drink order." },
@@ -26,9 +25,8 @@ const ROOMS: { level: number; image: string; focus: string; glow: string; guests
   },
   {
     level: 2,
-    image: "/home/rooms/villa.webp",
-    focus: "62%",
-    glow: "#c08bff",
+    look: "villa",
+    Icon: Sofa,
     guests: [
       { id: "chillguy", says: "Best seat in the house. Not moving." },
       { id: "wif", says: "The hat heard everything." },
@@ -36,9 +34,8 @@ const ROOMS: { level: number; image: string; focus: string; glow: string; guests
   },
   {
     level: 1,
-    image: "/home/rooms/gym.webp",
-    focus: "66%",
-    glow: "#ff8a6b",
+    look: "gym",
+    Icon: Dumbbell,
     guests: [
       { id: "doge", says: "Much punch. Very sweat." },
       { id: "shib", says: "Round two. Bring snacks." },
@@ -46,9 +43,8 @@ const ROOMS: { level: number; image: string; focus: string; glow: string; guests
   },
   {
     level: 0,
-    image: "/home/rooms/cafe.webp",
-    focus: "24%",
-    glow: "#ffb56b",
+    look: "cafe",
+    Icon: Coffee,
     guests: [
       { id: "pepe", says: "One rare, quiet coffee. Please." },
       { id: "bonk", says: "The sugar jar started it." },
@@ -56,123 +52,105 @@ const ROOMS: { level: number; image: string; focus: string; glow: string; guests
   },
 ];
 
-/** Long enough for the doors to meet before the room behind them changes */
-const DOORS_MS = 460;
-const HOLD_MS = 260;
+const TURN_MS = 3400;
 
-/** A lift: pick a floor, the doors close, and they open on another room. */
+/** Four floors as sliding cards: the open one shows, the rest wait as tabs. */
 export function Rooms({ floors }: { floors: HomeContent["tour"]["floors"] }) {
-  const [picked, setPicked] = useState(0);
-  const [shown, setShown] = useState(0);
-  const [open, setOpen] = useState(false);
-  const section = useRef<HTMLElement>(null);
-  const timers = useRef<number[]>([]);
+  const [open, setOpen] = useState(0);
+  const [seen, setSeen] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [speaker, setSpeaker] = useState(0);
+  const deck = useRef<HTMLDivElement>(null);
 
-  // The doors open the first time the lift comes into view
   useEffect(() => {
-    const el = section.current;
+    const el = deck.current;
     if (!el) return;
-    const seen = new IntersectionObserver(
+    const watch = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
-        seen.disconnect();
-        setOpen(true);
+        setInView(entry.isIntersecting);
+        if (entry.isIntersecting) setSeen(true);
       },
-      { threshold: 0.35 },
+      { threshold: 0.25 },
     );
-    seen.observe(el);
-    const pending = timers;
-    return () => {
-      seen.disconnect();
-      pending.current.forEach((t) => window.clearTimeout(t));
-    };
+    watch.observe(el);
+    return () => watch.disconnect();
   }, []);
 
-  const ride = (i: number) => {
-    if (i === picked) return;
-    timers.current.forEach((t) => window.clearTimeout(t));
-    setPicked(i);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setShown(i);
-      setOpen(true);
-      return;
-    }
-    setOpen(false);
-    timers.current = [
-      window.setTimeout(() => setShown(i), DOORS_MS),
-      window.setTimeout(() => setOpen(true), DOORS_MS + HOLD_MS),
-    ];
-  };
-
-  const room = ROOMS[shown];
-  const floor = floors[shown];
+  // They take turns, so only one bubble is ever up
+  useEffect(() => {
+    if (!inView || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setTimeout(() => setSpeaker((s) => 1 - s), TURN_MS);
+    return () => window.clearTimeout(t);
+  }, [inView, speaker, open]);
 
   return (
-    <section
-      id="lift"
-      ref={section}
-      className="lift"
-      data-open={open}
-      aria-label="Rooms in the building"
-      style={{ "--glow": ROOMS[picked].glow } as CSSProperties}
-    >
-      <div className="lift__view">
-        {ROOMS.map((r, i) => (
-          <Image
-            key={r.level}
-            className="lift__picture"
-            data-on={i === shown}
-            src={r.image}
-            alt=""
-            fill
-            sizes="(max-width: 900px) 180vw, 100vw"
-            style={{ objectPosition: `${r.focus} 50%` }}
-          />
-        ))}
-      </div>
+    <section id="lift" className="floors" aria-label="Rooms in the building">
+      <div className="floors__deck" ref={deck} data-seen={seen} data-live={inView}>
+        {FLOORS.map(({ level, look, Icon, guests }, i) => {
+          const isOpen = i === open;
+          const text = floors[i];
+          return (
+            <article
+              key={level}
+              className={`floor floor--${look}`}
+              data-open={isOpen && seen}
+              style={{ "--i": i, "--after": i > open ? 1 : 0 } as CSSProperties}
+            >
+              <FloorScene level={level} />
+              <button
+                type="button"
+                className="floor__tab"
+                aria-expanded={isOpen}
+                aria-controls={`floor-${level}`}
+                onClick={() => {
+                  setOpen(i);
+                  setSpeaker(0);
+                }}
+              >
+                <Icon aria-hidden />
+                <span>{text.name}</span>
+              </button>
 
-      <div className="lift__inside" inert={!open}>
-        <div className="lift__text" aria-live="polite">
-          <p className="lift__name">{floor.name}</p>
-          <h2>{floor.title}</h2>
-          <p>{floor.body}</p>
-          <Link href={`/villa?floor=${room.level}`} className="btn btn--solid lift__go">
-            Walk around
-            <ArrowRight size={18} aria-hidden />
-          </Link>
-        </div>
-        <div className="lift__guests" key={shown}>
-          {room.guests.map((g) => (
-            <Housemate key={g.id} {...g} />
-          ))}
-        </div>
-      </div>
-
-      <div className="lift__doors" aria-hidden>
-        <span />
-        <span />
-        <strong>{floors[picked].name}</strong>
-      </div>
-
-      <div className="lift__panel" role="group" aria-label="Pick a floor">
-        {ROOMS.map((r, i) => (
-          <button
-            key={r.level}
-            type="button"
-            aria-pressed={i === picked}
-            style={{ "--glow": r.glow } as CSSProperties}
-            onClick={() => ride(i)}
-          >
-            <i aria-hidden />
-            {floors[i].name}
-          </button>
-        ))}
+              <div className="floor__room" id={`floor-${level}`} inert={!isOpen}>
+                <div className="floor__text">
+                  <h2 aria-label={text.title}>
+                    {text.title.split(" ").map((word, w) => (
+                      <span key={w} aria-hidden style={{ "--w": w } as CSSProperties}>
+                        <span>{word}</span>
+                      </span>
+                    ))}
+                  </h2>
+                  <p>{text.body}</p>
+                  <Link href={`/villa?floor=${level}`} className="btn floor__go">
+                    Walk around
+                    <ArrowRight size={18} aria-hidden />
+                  </Link>
+                </div>
+                <div className="floor__guests">
+                  {guests.map((g, n) => (
+                    <Housemate
+                      key={g.id}
+                      {...g}
+                      talking={isOpen && speaker === n}
+                      onPoint={() => setSpeaker(n)}
+                    />
+                  ))}
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );
 }
 
-function Housemate({ id, says }: Guest) {
+function Housemate({
+  id,
+  says,
+  talking,
+  onPoint,
+}: Guest & { talking: boolean; onPoint: () => void }) {
   const { findCharacter, openCharacter } = useWorld();
   const { market } = useLiveMarket();
   const who = findCharacter(id);
@@ -182,11 +160,14 @@ function Housemate({ id, says }: Guest) {
   return (
     <button
       type="button"
-      className="lift__guest"
+      className="floor__guest"
+      data-talking={talking}
       aria-label={`${who.name} says: ${says} Open profile`}
       onClick={() => openCharacter(id)}
+      onPointerEnter={onPoint}
+      onFocus={onPoint}
     >
-      <span className="lift__bubble">
+      <span className="floor__bubble">
         <span>
           {who.name}
           {change === undefined ? null : (
@@ -198,7 +179,9 @@ function Housemate({ id, says }: Guest) {
         </span>
         {says}
       </span>
-      <CastFigureImage character={who} />
+      <span className="floor__body">
+        <CastFigureImage character={who} />
+      </span>
     </button>
   );
 }
