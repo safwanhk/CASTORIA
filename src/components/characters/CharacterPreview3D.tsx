@@ -265,7 +265,7 @@ export function CharacterPreview3D({ character }: { character: Character }) {
             color="#020206"
           />
           <StudioEnvironment rig="studio" intensity={modelled ? 0.55 : undefined} />
-          <VillaPostFX enabled />
+          <VillaPostFX enabled walking={false} quality={0} />
         </Suspense>
 
         <OrbitControls

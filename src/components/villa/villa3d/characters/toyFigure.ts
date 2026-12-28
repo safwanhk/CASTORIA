@@ -38,9 +38,25 @@ TOY_MAT.onBeforeCompile = (shader) => {
     .replace(
       "#include <metalnessmap_fragment>",
       "float metalnessFactor = vGloss.y;",
+    )
+    // Soft skin: light seeps past its own edge, warmer the deeper it travels,
+    // and a cool rim lifts the figure off the background (Fresnel)
+    .replace(
+      "#include <opaque_fragment>",
+      /* glsl */ `{
+        float skin = (1.0 - metalnessFactor) * smoothstep(0.15, 0.6, roughnessFactor);
+        float nv = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
+        #if NUM_DIR_LIGHTS > 0
+          float nl = dot(normal, directionalLights[0].direction);
+          float seep = max((nl + 0.55) / 1.55, 0.0) - max(nl, 0.0);
+          outgoingLight += diffuseColor.rgb * vec3(1.0, 0.45, 0.30) * directionalLights[0].color * seep * skin * 0.22;
+        #endif
+        outgoingLight += (diffuseColor.rgb * 0.6 + 0.12) * vec3(0.55, 0.50, 1.0) * pow(1.0 - nv, 3.2) * 0.55;
+      }
+      #include <opaque_fragment>`,
     );
 };
-TOY_MAT.customProgramCacheKey = () => "toy-cast";
+TOY_MAT.customProgramCacheKey = () => "toy-cast-skin";
 
 const GLOVE_GEO = new THREE.SphereGeometry(0.085, 16, 14).scale(0.95, 1.12, 1.05);
 const GLOVE_TINT = new THREE.Color("#c81d4e");

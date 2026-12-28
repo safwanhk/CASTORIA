@@ -1,7 +1,7 @@
 "use client";
 
-import { Suspense, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useFrame } from "@react-three/fiber";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
 import { Billboard, useGLTF } from "@react-three/drei";
 import { Text } from "@/components/villa/villa3d/SignText";
 import * as THREE from "three";
@@ -10,131 +10,66 @@ import { CharacterMarkers } from "@/components/villa/villa3d/CharacterMarkers";
 import { ElevatorShaft } from "@/components/villa/villa3d/ElevatorShaft";
 import { Debug3DHud } from "@/components/villa/villa3d/characters/Debug3DHud";
 import { walkPoseRef } from "@/lib/walkPose";
+import type { Quality } from "@/components/villa/villa3d/quality";
+import { paintLayers } from "@/components/villa/villa3d/surfaceLayers";
+import { drawMoonShadow, PlanarMirror } from "@/components/villa/villa3d/towerPasses";
+import {
+  lakeMaterial,
+  mistMaterial,
+  shared,
+  towerMaterial,
+  WATER_Y,
+  type TowerMaterial,
+} from "@/components/villa/villa3d/towerSurface";
 
-/** Built and light-baked by blender/build.py; edit the scripts there, not the file. */
-const MODEL = "/models/castoria-tower.glb";
+/** Built and light-baked by blender/build.py, materials tagged by blender/surface.py. */
+const MODEL = "/models/castoria-tower-pbr.glb";
 
 /** Interior mesh groups by floor index. */
 const INTERIORS = ["cafe", "gym", "villa", "sky"] as const;
 
-/* Vertex colours hold finished light: rgb is a square root, alpha the range. */
-const VERT = /* glsl */ `
-  attribute vec4 color;
-  uniform float uGain;
-  varying vec3 vLight;
-  #ifdef REFLECT
-    varying vec3 vN;
-    varying vec3 vView;
-  #endif
-  void main() {
-    vLight = color.rgb * color.rgb * color.a * 8.0 * uGain;
-    vec4 world = modelMatrix * vec4(position, 1.0);
-    #ifdef REFLECT
-      vN = normalize(mat3(modelMatrix) * normal);
-      vView = world.xyz - cameraPosition;
-    #endif
-    gl_Position = projectionMatrix * viewMatrix * world;
-  }
-`;
-
-const FRAG = /* glsl */ `
-  varying vec3 vLight;
-  uniform vec3 uSheen;
-  uniform float uOpacity;
-  #ifdef REFLECT
-    varying vec3 vN;
-    varying vec3 vView;
-  #endif
-  void main() {
-    vec3 col = vLight;
-    float a = uOpacity;
-    #ifdef REFLECT
-      vec3 v = normalize(vView);
-      vec3 n = normalize(vN);
-      float f = pow(1.0 - min(1.0, abs(dot(v, n))), 4.0);
-      vec3 r = reflect(v, n);
-      float band = smoothstep(-0.5, 0.15, r.y) * (1.0 - 0.6 * smoothstep(0.2, 0.9, r.y));
-      col += uSheen * (0.05 + 0.95 * f) * band;
-      #ifdef GLASS
-        col = uSheen * (0.12 + f) * band;
-        a = uOpacity + 0.35 * f;
-      #endif
-    #endif
-    gl_FragColor = vec4(col, a);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-  }
-`;
-
-/** Brightness of the baked light, by part of the model. */
-const GAIN: Record<string, number> = {
-  ext: 2.4,
-  sky: 2.2,
-  rocks: 2.4,
-  lift: 2.4,
-  cafe: 1.45,
-  gym: 1.9,
-  villa: 2.6,
-};
-
-function makeMaterial(part: string, kind: string, inside: boolean) {
-  const glass = kind === "glass";
-  const reflect = glass || kind === "gloss";
-  const gain = kind === "glow" ? 1 : GAIN[part] * (kind === "leaf" ? 2.2 : 1);
-  return new THREE.ShaderMaterial({
-    vertexShader: VERT,
-    fragmentShader: FRAG,
-    defines: {
-      ...(reflect ? { REFLECT: "" } : {}),
-      ...(glass ? { GLASS: "" } : {}),
-    },
-    uniforms: {
-      uGain: { value: gain },
-      uSheen: {
-        value: glass
-          ? new THREE.Color(0.2, 0.16, 0.5)
-          : inside
-            ? new THREE.Color(0.2, 0.15, 0.13)
-            : new THREE.Color(0.17, 0.11, 0.42),
-      },
-      uOpacity: { value: glass ? 0.07 : 1 },
-    },
-    transparent: glass,
-    depthWrite: !glass,
-    side: glass || kind === "leaf" ? THREE.DoubleSide : THREE.FrontSide,
-  });
-}
-
 interface TowerParts {
   group: THREE.Group;
-  rocks: THREE.Mesh[];
-  interiors: THREE.Mesh[][];
-  rooms: [THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>, number][];
+  solid: THREE.Mesh[];
+  rocks: TowerMesh[];
+  interiors: TowerMesh[][];
+  rooms: [TowerMesh, number][];
+  all: TowerMesh[];
 }
+type TowerMesh = THREE.Mesh<THREE.BufferGeometry, TowerMaterial>;
 
-/** Dress the loaded geometry in the baked-light materials. */
-function assemble(source: THREE.Object3D): TowerParts {
+/** Dress the loaded geometry in the lit surface materials. */
+function assemble(source: THREE.Object3D, quality: Quality): TowerParts {
   const parts: TowerParts = {
     group: new THREE.Group(),
+    solid: [],
     rocks: [],
     interiors: [[], [], [], []],
     rooms: [],
+    all: [],
   };
   source.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
     const [part, kind] = o.name.split("_");
     const floor = INTERIORS.indexOf(part as (typeof INTERIORS)[number]);
-    const mesh = new THREE.Mesh(
+    const room = floor >= 0 && floor < 3;
+    const mesh: TowerMesh = new THREE.Mesh(
       o.geometry,
-      makeMaterial(part, kind, floor >= 0 && floor < 3),
+      towerMaterial(part, kind, room, {
+        taps: [4, 6, 14][quality],
+        mirror: quality > 0,
+        fast: quality < 2,
+      }),
     );
     mesh.name = o.name;
     mesh.position.copy(o.position);
     mesh.scale.copy(o.scale);
     mesh.renderOrder = kind === "glass" ? 5 : 0;
     parts.group.add(mesh);
+    parts.all.push(mesh);
     if (part === "rocks") parts.rocks.push(mesh);
-    if (floor >= 0 && floor < 3 && kind !== "glow") {
+    else if (kind !== "glass" && kind !== "glow") parts.solid.push(mesh);
+    if (room && kind !== "glow") {
       parts.rooms.push([mesh, mesh.material.uniforms.uGain.value]);
     }
     if (floor >= 0) parts.interiors[floor].push(mesh);
@@ -148,9 +83,12 @@ function animate(parts: TowerParts, time: number, eye: THREE.Vector3) {
     // Rooms glow through the glass from outside; inside, light is natural.
     mesh.material.uniforms.uGain.value = visiting ? gain : gain * 2.2;
   }
+  for (const m of parts.all) m.material.uniforms.uInside.value = visiting ? 1 : 0;
   for (const r of parts.rocks) {
+    const bob = Math.sin(time * 0.5) * 0.28;
     r.userData.baseY ??= r.position.y;
-    r.position.y = r.userData.baseY + Math.sin(time * 0.5) * 0.28;
+    r.position.y = r.userData.baseY + bob;
+    r.material.uniforms.uBob.value = bob;
   }
   // Solid ceilings hide the other storeys, so only draw the one being visited.
   const pose = walkPoseRef.current;
@@ -160,13 +98,104 @@ function animate(parts: TowerParts, time: number, eye: THREE.Vector3) {
     const show = !settled || Math.round(level) === i;
     for (const m of meshes) m.visible = show;
   });
+  return settled ? Math.round(level) : -1;
 }
 
-function TowerModel() {
+/** Height of the walkable surface on each storey, from tower.py. */
+const FLOOR_TOP = [0.03, 0.025, 0.012, 0.03];
+
+function TowerModel({ quality }: { quality: Quality }) {
   const { scene } = useGLTF(MODEL, false, false);
-  const parts = useMemo(() => assemble(scene), [scene]);
-  useFrame((s) => animate(parts, s.clock.elapsedTime, s.camera.position));
-  return <primitive object={parts.group} dispose={null} />;
+  const gl = useThree((s) => s.gl);
+  const parts = useMemo(() => assemble(scene, quality), [scene, quality]);
+  const lake = useRef<THREE.Group>(null);
+
+  // Textures and the moon shadow are painted once, on the graphics card
+  useLayoutEffect(() => {
+    const layers = paintLayers(gl, quality === 0 ? 256 : 512);
+    shared.uLayers.value = layers.texture;
+    const shadow = drawMoonShadow(gl, parts.solid, quality === 0 ? 1024 : 2048);
+    return () => {
+      shared.uLayers.value = null;
+      shared.uShadowMap.value = null;
+      layers.dispose();
+      shadow.depthTexture?.dispose();
+      shadow.dispose();
+      for (const m of parts.all) m.material.dispose();
+    };
+  }, [gl, parts, quality]);
+
+  const mirror = useMemo(
+    () => (quality > 0 ? new PlanarMirror(quality === 2 ? 1024 : 512) : null),
+    [quality],
+  );
+  useEffect(
+    () => () => {
+      shared.uMirror.value = null;
+      shared.uMirrorPlane.value.y = 0;
+      mirror?.dispose();
+    },
+    [mirror],
+  );
+
+  useFrame((s) => {
+    shared.uTime.value = s.clock.elapsedTime;
+    const camera = s.camera as THREE.PerspectiveCamera;
+    const storey = animate(parts, s.clock.elapsedTime, camera.position);
+    const walking = walkPoseRef.current !== null;
+    if (lake.current) lake.current.visible = !walking || storey === 3;
+    if (!mirror) return;
+    // One mirror, put to use where the visitor is: the lake or the floor
+    const y = walking ? storey * BUILDING.floorH + FLOOR_TOP[Math.max(storey, 0)] : WATER_Y;
+    shared.uMirrorPlane.value.x = y;
+    const inRooms = storey >= 0 && storey < 3;
+    let drawn = false;
+    if (!walking) {
+      // Only what the water can see: the outside and the lit windows
+      const hidden = parts.interiors.flat().filter((m) => m.visible && !m.name.endsWith("_glow"));
+      for (const m of hidden) m.visible = false;
+      drawn = mirror.render(gl, parts.group, camera, y);
+      for (const m of hidden) m.visible = true;
+    } else if (inRooms) {
+      drawn = mirror.render(gl, s.scene, camera, y);
+    }
+    shared.uMirror.value = mirror.target.texture;
+    shared.uMirrorPlane.value.y = drawn ? 1 : 0;
+  });
+
+  return (
+    <>
+      <primitive object={parts.group} dispose={null} />
+      <group ref={lake}>
+        <Lake sheets={quality + 1} />
+      </group>
+    </>
+  );
+}
+
+/** Still water far below, with mist drifting over it. */
+function Lake({ sheets }: { sheets: number }) {
+  const water = useMemo(() => lakeMaterial(), []);
+  const mist = useMemo(() => mistMaterial(), []);
+  useEffect(
+    () => () => {
+      water.dispose();
+      mist.dispose();
+    },
+    [water, mist],
+  );
+  return (
+    <>
+      <mesh rotation-x={-Math.PI / 2} position-y={WATER_Y} material={water} renderOrder={1}>
+        <circleGeometry args={[800, 64]} />
+      </mesh>
+      {Array.from({ length: sheets }, (_, i) => (
+        <mesh key={i} rotation-x={-Math.PI / 2} position-y={WATER_Y + 1.2 + i * 1.9} material={mist} renderOrder={2 + i}>
+          <circleGeometry args={[76, 40]} />
+        </mesh>
+      ))}
+    </>
+  );
 }
 
 /** The lit directory on the front wall: choose a floor to walk into it. */
@@ -341,11 +370,11 @@ function DanceFloor() {
   );
 }
 
-export function CastoriaTower() {
+export function CastoriaTower({ quality }: { quality: Quality }) {
   // One boundary: nobody appears before there is a floor under them.
   return (
     <Suspense fallback={null}>
-      <TowerModel />
+      <TowerModel quality={quality} />
       <DirectoryButtons />
       <ElevatorShaft shell={false} />
       <group position={[0, BUILDING.loungeY, 0]}>

@@ -29,6 +29,11 @@ import {
 } from "lucide-react";
 import { CastoriaTower } from "@/components/villa/villa3d/CastoriaTower";
 import {
+  guessQuality,
+  pinnedQuality,
+  type Quality,
+} from "@/components/villa/villa3d/quality";
+import {
   BUILDING_FLOORS,
   floorBounds,
   floorEyeY,
@@ -615,6 +620,9 @@ export function Villa3D() {
   const [escalatorHint, setEscalatorHint] = useState<string | null>(null);
   const [pageVisible, setPageVisible] = useState(true);
   const [dpr, setDpr] = useState(1);
+  const [quality, setQuality] = useState<Quality | null>(null);
+  /** Times the frame rate dropped since the last step down in quality */
+  const drops = useRef(0);
   const prevAtElevator = useRef(false);
   const frameloop =
     sceneActive && pageVisible ? ("always" as const) : ("never" as const);
@@ -883,14 +891,23 @@ export function Villa3D() {
         }}
         camera={{ fov: 22, near: 0.08, far: 2500, position: [45, 55, 45] }}
         onCreated={({ gl }) => {
-          gl.toneMapping = THREE.NeutralToneMapping;
-          gl.toneMappingExposure = 1.12;
+          gl.toneMapping = THREE.ACESFilmicToneMapping;
+          gl.toneMappingExposure = 1.3;
+          setQuality(guessQuality(gl));
           gl.outputColorSpace = THREE.SRGBColorSpace;
         }}
       >
         <PerformanceMonitor
-          onDecline={() => setDpr((d) => Math.max(0.75, Number(d) * 0.85))}
+          onDecline={({ fps }) => {
+            if (pinnedQuality() !== null) return;
+            setDpr((d) => Math.max(0.75, Number(d) * 0.85));
+            // Still slow after two smaller sizes: drop the costly effects
+            if (fps > 24 || ++drops.current < 3) return;
+            drops.current = 0;
+            setQuality((q) => (q ? ((q - 1) as Quality) : q));
+          }}
           onIncline={() =>
+            pinnedQuality() === null &&
             setDpr((d) =>
               Math.min(
                 typeof window !== "undefined" && window.innerWidth < 900
@@ -908,7 +925,7 @@ export function Villa3D() {
         <directionalLight
           intensity={1.35}
           color="#eef3ff"
-          position={[-16, LOUNGE_Y + 28, 18]}
+          position={[-19.5, LOUNGE_Y + 28, 25.5]}
         />
         <directionalLight
           intensity={0.55}
@@ -923,8 +940,16 @@ export function Villa3D() {
         <Suspense fallback={null}>
           <StudioEnvironment rig="villa" />
         </Suspense>
-        <VillaPostFX enabled={!inWalk && pageVisible} />
-        <CastoriaTower />
+        {quality !== null ? (
+          <>
+            <VillaPostFX
+              enabled={pageVisible}
+              walking={inWalk}
+              quality={quality}
+            />
+            <CastoriaTower quality={quality} />
+          </>
+        ) : null}
         <CameraRig
           mode={mode}
           state={cam}

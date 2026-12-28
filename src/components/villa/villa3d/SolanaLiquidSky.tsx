@@ -105,7 +105,8 @@ export function SolanaLiquidSky() {
   });
 
   return (
-    <mesh scale={[-1, 1, 1]} frustumCulled={false} renderOrder={-10}>
+    // Drawn after everything solid, so only the visible part of the sky is painted
+    <mesh scale={[-1, 1, 1]} frustumCulled={false} renderOrder={2}>
       <sphereGeometry args={[1200, 48, 28]} />
       <shaderMaterial
         ref={matRef}
