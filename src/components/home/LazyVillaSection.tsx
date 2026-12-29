@@ -9,7 +9,6 @@ import { BorderBeam } from "@/components/ui/border-beam";
 import { Marquee } from "@/components/ui/marquee";
 import { formatCoinPrice } from "@/components/ui/SparklinePill";
 import { useWorld } from "@/context/WorldContext";
-import { MOCK_MARKET } from "@/data/market";
 import { useLiveMarket } from "@/hooks/useLiveMarket";
 import type { HomeContent } from "@/lib/homeContent";
 
@@ -206,14 +205,18 @@ export function LazyVillaSection({ title, body, button }: HomeContent["stage"]) 
                         : "h-1.5 w-1.5 rounded-full bg-[#8fa0ff] shadow-[0_0_8px_#8fa0ff]"
                     }
                   />
-                  {source === "live" ? "Live prices" : "Sample prices"}
+                  {source === "live"
+                    ? "Live prices"
+                    : source === "loading"
+                      ? "Loading prices"
+                      : "Prices offline"}
                 </span>
 
                 <div className="hidden items-center gap-1.5 md:flex">
                   {quickTickers.map((c) => {
-                    const snap = market[c.id] ?? MOCK_MARKET[c.id];
-                    const pct = snap?.change24h ?? 0;
-                    const pos = pct >= 0;
+                    const snap = market[c.id];
+                    const pct = snap?.change24h;
+                    const pos = (pct ?? 0) >= 0;
                     return (
                       <button
                         key={c.id}
@@ -231,8 +234,7 @@ export function LazyVillaSection({ title, body, button }: HomeContent["stage"]) 
                               : "font-semibold text-[#ff5a5a]"
                           }
                         >
-                          {pos ? "+" : ""}
-                          {pct.toFixed(1)}%
+                          {pct === undefined ? "—" : `${pos ? "+" : ""}${pct.toFixed(1)}%`}
                         </span>
                       </button>
                     );
@@ -314,10 +316,9 @@ export function LazyVillaSection({ title, body, button }: HomeContent["stage"]) 
                 className="min-w-0 flex-1 py-1.5 [--duration:42s] [--gap:0.75rem]"
               >
                 {castTape.map((c) => {
-                  const snap = market[c.id] ?? MOCK_MARKET[c.id];
-                  const price = snap?.price ?? 0;
-                  const pct = snap?.change24h ?? 0;
-                  const pos = pct >= 0;
+                  const snap = market[c.id];
+                  const pct = snap?.change24h;
+                  const pos = (pct ?? 0) >= 0;
                   return (
                     <button
                       key={c.id}
@@ -329,7 +330,7 @@ export function LazyVillaSection({ title, body, button }: HomeContent["stage"]) 
                         ${c.ticker}
                       </span>
                       <span className="font-medium text-[var(--dim)]">
-                        {formatCoinPrice(price)}
+                        {snap ? formatCoinPrice(snap.price) : "—"}
                       </span>
                       <span
                         className={
@@ -338,8 +339,7 @@ export function LazyVillaSection({ title, body, button }: HomeContent["stage"]) 
                             : "font-semibold text-[#ff5a5a]"
                         }
                       >
-                        {pos ? "+" : ""}
-                        {pct.toFixed(2)}%
+                        {pct === undefined ? null : `${pos ? "+" : ""}${pct.toFixed(2)}%`}
                       </span>
                     </button>
                   );

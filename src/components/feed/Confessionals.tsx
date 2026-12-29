@@ -10,12 +10,7 @@ import {
 import { SparklinePill } from "@/components/ui/SparklinePill";
 import { useWorld } from "@/context/WorldContext";
 import { applyCharacterLike } from "@/data/feed";
-import {
-  MARKET_AS_OF,
-  MOCK_MARKET,
-  mockSparkline,
-  readPersonality,
-} from "@/data/market";
+import { readPersonality } from "@/data/market";
 import { useLiveMarket } from "@/hooks/useLiveMarket";
 import { patchWorld } from "@/lib/worldState";
 import type { FeedEvent, FeedKind, LiveDate } from "@/lib/types";
@@ -214,10 +209,9 @@ function TweetCard({
   const to = ev.to ? findCharacter(ev.to) : null;
   if (!from) return null;
 
-  const snap = market[from.id] ?? MOCK_MARKET[from.id];
+  const snap = market[from.id];
   const vibe = readPersonality(snap, {
-    asOf: snap?.live && updatedAt ? updatedAt : MARKET_AS_OF,
-    source: snap?.live ? "live" : "mock",
+    asOf: updatedAt ?? undefined,
     characterId: from.id,
     characterName: from.name,
   });
@@ -268,7 +262,7 @@ function TweetCard({
             direction={candle.direction}
             intensity={candle.intensity}
             size={11}
-            title={`Mood · mock ${snap?.change24h?.toFixed(1) ?? "-"}%`}
+            title={`Mood · ${snap?.change24h?.toFixed(1) ?? "-"}% (24h)`}
           />
           <button
             type="button"
@@ -339,8 +333,8 @@ function TweetCard({
               ticker={from.ticker}
               price={snap.price}
               changePct={snap.change24h}
-              points={snap?.spark7d ?? mockSparkline(from.id, snap)}
-              caption={snap?.spark7d ? "last 7 days" : undefined}
+              points={snap.spark7d ?? []}
+              caption={snap.spark7d ? "last 7 days" : undefined}
               density="feed"
               expandable
               avatar={

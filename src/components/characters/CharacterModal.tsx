@@ -4,16 +4,10 @@ import dynamic from "next/dynamic";
 import { Avatar } from "@/components/characters/Avatar";
 import { CharacterLogo } from "@/components/characters/CharacterLogo";
 import { ModalFrame } from "@/components/ui/primitives";
-import { SparklinePill } from "@/components/ui/SparklinePill";
+import { formatMarketCap, SparklinePill } from "@/components/ui/SparklinePill";
 import { useWorld } from "@/context/WorldContext";
 import { useLiveMarket } from "@/hooks/useLiveMarket";
-import {
-  MARKET_AS_OF,
-  MOCK_MARKET,
-  MOOD_LABEL,
-  mockSparkline,
-  readPersonality,
-} from "@/data/market";
+import { MOOD_LABEL, readPersonality } from "@/data/market";
 import { statusLabel } from "@/lib/format";
 
 const CharacterPreview3D = dynamic(
@@ -34,15 +28,14 @@ const CharacterPreview3D = dynamic(
 export function CharacterModal() {
   const { selectedId, closeCharacter, openCharacter, findCharacter, couples } =
     useWorld();
-  const { market: prices, updatedAt } = useLiveMarket();
+  const { market: prices, source, updatedAt } = useLiveMarket();
   const c = selectedId ? findCharacter(selectedId) : null;
 
   if (!c) return null;
 
-  const market = prices[c.id] ?? MOCK_MARKET[c.id];
+  const market = prices[c.id];
   const reading = readPersonality(market, {
-    asOf: market?.live && updatedAt ? updatedAt : MARKET_AS_OF,
-    source: market?.live ? "live" : "mock",
+    asOf: updatedAt ?? undefined,
     characterId: c.id,
     characterName: c.name,
   });
@@ -131,7 +124,7 @@ export function CharacterModal() {
                   ticker={c.ticker}
                   price={market.price}
                   changePct={market.change24h}
-                  points={market.spark7d ?? mockSparkline(c.id, market)}
+                  points={market.spark7d ?? []}
                   caption={market.spark7d ? "last 7 days" : undefined}
                   density="modal"
                   expandable
@@ -157,18 +150,22 @@ export function CharacterModal() {
               <span className="text-text">{reading.behavior}</span>
               {" · "}
               <span className="uppercase">{MOOD_LABEL[mood]}</span>
-              {market ? (
+              {market?.change24h !== undefined ? (
                 <>
                   {" · "}
                   {market.symbol} {market.change24h >= 0 ? "+" : ""}
                   {market.change24h.toFixed(1)}% (24h)
                 </>
               ) : null}
+              {market?.marketCap ? <> · Market cap {formatMarketCap(market.marketCap)}</> : null}
             </p>
             <p className="mt-1 mb-0 text-[12px] text-faint">{reading.blurb}</p>
             <p className="mt-1 mb-0 text-[12px] text-faint">
-              {reading.source === "live" ? "Live price" : "Sample price"} · as of{" "}
-              {new Date(reading.asOf).toUTCString()}
+              {market
+                ? `${source === "live" ? "Live price" : "Last known price"} · as of ${new Date(reading.asOf).toUTCString()}`
+                : source === "loading"
+                  ? "Loading price…"
+                  : "Price not available right now"}
               {" "}· never advice
             </p>
           </section>

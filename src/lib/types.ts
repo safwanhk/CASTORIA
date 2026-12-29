@@ -49,19 +49,19 @@ export type ClashKind =
   | "special";
 
 export interface MarketSnap {
-  /** MOCK ONLY, fictional entertainment numbers, not advice */
   symbol: string;
+  /** US dollars, from DEX Screener */
   price: number;
-  change24h: number;
+  /** US dollars */
+  marketCap?: number;
   volume24h: number;
   volatility: number;
-  /** Only on live quotes, and only where the feed has them */
+  /** Percent moves, only where the feeds have them */
+  change24h?: number;
   change1h?: number;
   change7d?: number;
   /** Hourly-ish prices over the last 7 days, oldest first */
   spark7d?: number[];
-  /** True when price and change came from a price feed, not the samples */
-  live?: boolean;
 }
 
 export interface Character {

@@ -277,6 +277,7 @@
   color: #dcd6f7;
   font-size: 13px;
 }
+.mate__price small { display: block; font-size: inherit; opacity: 0.8; }
 .mate__price b { color: #ff9c9c; }
 .mate__price b[data-up="true"] { color: #7eeabb; }
 .mate__line {

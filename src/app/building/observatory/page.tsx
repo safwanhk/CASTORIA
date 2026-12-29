@@ -4,7 +4,7 @@ import { FloorHero } from "@/components/building/FloorHero";
 import { CastFigureImage } from "@/components/home/CastFigureImage";
 import { useWorld } from "@/context/WorldContext";
 import { getFloor } from "@/data/floors";
-import { MARKET_AS_OF, MOCK_MARKET, readPersonality } from "@/data/market";
+import { readPersonality } from "@/data/market";
 import { useLiveMarket } from "@/hooks/useLiveMarket";
 
 export default function ObservatoryFloorPage() {
@@ -19,10 +19,10 @@ export default function ObservatoryFloorPage() {
         <h2 className="page-h2">How everyone feels right now</h2>
         <div className="grid gap-5 lg:grid-cols-2">
           {characters.map((c) => {
-            const snap = market[c.id] ?? MOCK_MARKET[c.id];
-            const reading = readPersonality(snap, {
-              asOf: snap?.live && updatedAt ? updatedAt : MARKET_AS_OF,
-              source: snap?.live ? "live" : "mock",
+            const reading = readPersonality(market[c.id], {
+              asOf: updatedAt ?? undefined,
+              characterId: c.id,
+              characterName: c.name,
             });
             return (
               <button

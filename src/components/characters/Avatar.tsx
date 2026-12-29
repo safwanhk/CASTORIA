@@ -5,7 +5,7 @@ import {
   CandleGlyph,
   candleFromChange,
 } from "@/components/ui/CandleGlyph";
-import { feelingFromMarket, FEELING_META, MOCK_MARKET } from "@/data/market";
+import { feelingFromMarket, FEELING_META } from "@/data/market";
 import { useLiveMarket } from "@/hooks/useLiveMarket";
 import type { Character } from "@/lib/types";
 
@@ -22,7 +22,7 @@ export function Avatar({
   showMood?: boolean;
 }) {
   const { market } = useLiveMarket();
-  const snap = market[character.id] ?? MOCK_MARKET[character.id];
+  const snap = market[character.id];
   const feeling = snap ? FEELING_META[feelingFromMarket(snap)].label : "Quiet";
   const change = snap?.change24h ?? 0;
   const candle = candleFromChange(change);

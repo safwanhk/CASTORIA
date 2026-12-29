@@ -188,15 +188,15 @@ export function WorldProvider({
   }, [world.feedDrip]);
 
   // The opening confessionals quote prices, so they are rewritten when real ones land
-  const { source, updatedAt } = useLiveMarket();
+  const { updatedAt } = useLiveMarket();
   const feed = useMemo(() => {
-    if (source !== "live" || !updatedAt) return world.feed;
+    if (!updatedAt) return world.feed;
     const fresh = new Map(buildMoodSeedFeed(world.characters).map((e) => [e.id, e.text]));
     return world.feed.map((e) => {
       const text = fresh.get(e.id);
       return text ? { ...e, text } : e;
     });
-  }, [world.feed, world.characters, source, updatedAt]);
+  }, [world.feed, world.characters, updatedAt]);
 
   const updateWorld = useCallback((next: WorldState) => {
     setWorld(next);

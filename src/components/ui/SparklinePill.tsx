@@ -12,6 +12,16 @@ export function formatCoinPrice(price: number): string {
   return `$${price.toFixed(10).replace(/0+$/, "")}`;
 }
 
+const compact = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
+/** $7.3B, $109.9M, $528.2K */
+export function formatMarketCap(cap: number): string {
+  return `$${compact.format(cap)}`;
+}
+
 function buildPath(points: number[], width: number, height: number, pad = 3) {
   if (points.length < 2) return { line: "", area: "" };
   const min = Math.min(...points);
@@ -123,7 +133,8 @@ export type SparklinePillProps = {
   name: string;
   ticker: string;
   price: number;
-  changePct: number;
+  /** Missing when the feed has no 24 hour move */
+  changePct?: number;
   points: number[];
   avatar: ReactNode;
   density?: "card" | "spotlight" | "modal" | "hero" | "feed";
@@ -143,11 +154,12 @@ export function SparklinePill({
   avatar,
   density = "card",
   expandable = false,
-  caption = "24h sample chart",
+  caption = "no chart yet",
   className,
 }: SparklinePillProps) {
   const [expanded, setExpanded] = useState(false);
-  const positive = changePct >= 0;
+  const positive = (changePct ?? 0) >= 0;
+  const change = changePct === undefined ? null : `${positive ? "+" : ""}${changePct.toFixed(2)}%`;
   const sparkW =
     density === "modal"
       ? 132
@@ -194,8 +206,7 @@ export function SparklinePill({
               positive ? "text-[#34d399]" : "text-[#ff5a5a]",
             )}
           >
-            {positive ? "+" : ""}
-            {changePct.toFixed(2)}%
+            {change}
           </span>
         </div>
       </div>
@@ -240,8 +251,8 @@ export function SparklinePill({
               ${ticker}, {caption}
             </span>
             <span className={positive ? "text-[#34d399]" : "text-[#ff5a5a]"}>
-              {formatCoinPrice(price)} ({positive ? "+" : ""}
-              {changePct.toFixed(2)}%)
+              {formatCoinPrice(price)}
+              {change ? ` (${change})` : null}
             </span>
           </div>
           <Sparkline

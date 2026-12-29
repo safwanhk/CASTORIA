@@ -7,10 +7,10 @@ import { ProximityChat } from "@/components/chat/ProximityChat";
 import { CastFigureImage } from "@/components/home/CastFigureImage";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { EmptyState } from "@/components/ui/primitives";
-import { formatCoinPrice } from "@/components/ui/SparklinePill";
+import { formatCoinPrice, formatMarketCap } from "@/components/ui/SparklinePill";
 import { useTalkOptional } from "@/context/TalkContext";
 import { useWorld } from "@/context/WorldContext";
-import { feelingFromMarket, MOCK_MARKET, pickMoodLine } from "@/data/market";
+import { feelingFromMarket, pickMoodLine } from "@/data/market";
 import { useLiveMarket } from "@/hooks/useLiveMarket";
 import { statusLabel } from "@/lib/format";
 
@@ -35,7 +35,7 @@ function CharacterQueryOpener() {
 export default function CharactersPage() {
   const { zoneCharacters, zone, openCharacter, world } = useWorld();
   const talk = useTalkOptional();
-  const { market } = useLiveMarket();
+  const { market, source } = useLiveMarket();
   const list = zoneCharacters;
 
   return (
@@ -65,8 +65,8 @@ export default function CharactersPage() {
       ) : (
         <div className="page-max mates">
           {list.map((c) => {
-            const snap = market[c.id] ?? MOCK_MARKET[c.id];
-            const change = snap?.change24h ?? 0;
+            const snap = market[c.id];
+            const change = snap?.change24h;
             return (
               <button
                 key={c.id}
@@ -81,15 +81,23 @@ export default function CharactersPage() {
                 <CastFigureImage character={c} />
                 <span className="mate__status">{statusLabel(c.status)}</span>
                 <span className="mate__name">{c.name}</span>
-                {snap ? (
-                  <span className="mate__price">
-                    {formatCoinPrice(snap.price)}{" "}
-                    <b data-up={change >= 0}>
-                      {change >= 0 ? "+" : ""}
-                      {change.toFixed(1)}%
-                    </b>
-                  </span>
-                ) : null}
+                <span className="mate__price">
+                  {snap
+                    ? formatCoinPrice(snap.price)
+                    : source === "loading"
+                      ? "Loading price…"
+                      : "No price right now"}
+                  {change !== undefined ? (
+                    <>
+                      {" "}
+                      <b data-up={change >= 0}>
+                        {change >= 0 ? "+" : ""}
+                        {change.toFixed(1)}%
+                      </b>
+                    </>
+                  ) : null}
+                  <small>MC {snap?.marketCap ? formatMarketCap(snap.marketCap) : "—"}</small>
+                </span>
                 <span className="mate__line">
                   {snap
                     ? pickMoodLine(c.id, c.name, feelingFromMarket(snap), change)

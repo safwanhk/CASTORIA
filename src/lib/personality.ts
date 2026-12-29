@@ -51,7 +51,8 @@ export interface PersonalityReading {
   line: string;
   /** ISO timestamp of the snapshot used */
   asOf: string;
-  source: "mock" | "live";
+  /** "none" while there is no price to read */
+  source: "none" | "live";
   stale: boolean;
 }
 
@@ -61,21 +62,23 @@ const STABLE_VOL = 0.4;
 const STABLE_CHANGE = 1.5;
 
 export function moodFromMarket(snap: MarketSnap): Mood {
-  if (snap.change24h >= 8) return "euphoric";
-  if (snap.change24h >= 2) return "pumped";
-  if (snap.change24h <= -8) return "rekt";
-  if (snap.change24h <= -3) return "copium";
+  const change24h = snap.change24h ?? 0;
+  if (change24h >= 8) return "euphoric";
+  if (change24h >= 2) return "pumped";
+  if (change24h <= -8) return "rekt";
+  if (change24h <= -3) return "copium";
   if (snap.volatility >= VOL_HIGH) return "volatile";
   return "chill";
 }
 
 /** Coin down → angry / salty. Coin up → hyped / ecstatic. */
 export function feelingFromMarket(snap: MarketSnap): ChartFeeling {
-  if (snap.change24h <= -8) return "angry";
-  if (snap.change24h <= -3) return "angry";
-  if (snap.change24h < -0.5) return "salty";
-  if (snap.change24h >= 8) return "ecstatic";
-  if (snap.change24h >= 2) return "hyped";
+  const change24h = snap.change24h ?? 0;
+  if (change24h <= -8) return "angry";
+  if (change24h <= -3) return "angry";
+  if (change24h < -0.5) return "salty";
+  if (change24h >= 8) return "ecstatic";
+  if (change24h >= 2) return "hyped";
   if (snap.volatility >= VOL_HIGH) return "nervous";
   return "chill";
 }
@@ -138,7 +141,6 @@ export function readPersonality(
   snap: MarketSnap | undefined,
   opts?: {
     asOf?: string;
-    source?: "mock" | "live";
     maxAgeMs?: number;
     /** Pass Date.now() from the client when checking freshness */
     now?: number;
@@ -147,12 +149,12 @@ export function readPersonality(
   },
 ): PersonalityReading {
   const asOf = opts?.asOf ?? "1970-01-01T00:00:00.000Z";
-  const source = opts?.source ?? "mock";
+  const source = snap ? "live" : "none";
   const maxAgeMs = opts?.maxAgeMs ?? 1000 * 60 * 60 * 6;
   const asOfMs = new Date(asOf).getTime();
   const stale =
     opts?.now == null
-      ? source !== "mock"
+      ? source !== "none"
       : !Number.isFinite(asOfMs) || opts.now - asOfMs > maxAgeMs;
 
   if (!snap) {
@@ -167,7 +169,7 @@ export function readPersonality(
       intensity: 20,
       drivers: ["No market snapshot available"],
       blurb: "Signal lost, character is improvising off-camera.",
-      line: "No tape. No mood. Just vibes pending.",
+      line: pickFrom(NO_PRICE_LINES, opts?.characterId ?? ""),
       asOf,
       source,
       stale: true,
@@ -175,36 +177,37 @@ export function readPersonality(
   }
 
   const drivers: string[] = [];
+  const change24h = snap.change24h ?? 0;
   const mood = moodFromMarket(snap);
   const feeling = feelingFromMarket(snap);
   const meta = FEELING_META[feeling];
   let behavior: BehaviorLabel = "Calm";
   let intensity = 40;
 
-  if (snap.change24h >= 8) {
+  if (change24h >= 8) {
     behavior = "Excited";
     intensity = 88;
-    drivers.push(`Strong upward move (${fmtPct(snap.change24h)})`);
-  } else if (snap.change24h >= 2) {
+    drivers.push(`Strong upward move (${fmtPct(change24h)})`);
+  } else if (change24h >= 2) {
     behavior = "Confident";
     intensity = 70;
-    drivers.push(`Upward drift (${fmtPct(snap.change24h)})`);
-  } else if (snap.change24h <= -8) {
+    drivers.push(`Upward drift (${fmtPct(change24h)})`);
+  } else if (change24h <= -8) {
     behavior = "Angry";
     intensity = 92;
-    drivers.push(`Sharp drop (${fmtPct(snap.change24h)})`);
-  } else if (snap.change24h <= -3) {
+    drivers.push(`Sharp drop (${fmtPct(change24h)})`);
+  } else if (change24h <= -3) {
     behavior = "Angry";
     intensity = 78;
-    drivers.push(`Down day (${fmtPct(snap.change24h)})`);
-  } else if (snap.change24h < -0.5) {
+    drivers.push(`Down day (${fmtPct(change24h)})`);
+  } else if (change24h < -0.5) {
     behavior = "Disappointed";
     intensity = 58;
-    drivers.push(`Soft red (${fmtPct(snap.change24h)})`);
+    drivers.push(`Soft red (${fmtPct(change24h)})`);
   }
 
   if (snap.volatility >= VOL_HIGH && feeling !== "angry") {
-    behavior = snap.change24h < 0 ? "Unpredictable" : "Chaotic";
+    behavior = change24h < 0 ? "Unpredictable" : "Chaotic";
     intensity = Math.max(intensity, 78);
     drivers.push(`High volatility (${snap.volatility.toFixed(2)})`);
   }
@@ -224,7 +227,7 @@ export function readPersonality(
   }
 
   if (
-    Math.abs(snap.change24h) < STABLE_CHANGE &&
+    Math.abs(change24h) < STABLE_CHANGE &&
     snap.volatility < STABLE_VOL &&
     snap.volume24h < VOLUME_HIGH
   ) {
@@ -233,12 +236,12 @@ export function readPersonality(
     drivers.push("Extended stability");
   }
 
-  if (drivers.length === 0) drivers.push("Baseline mock tape");
+  if (drivers.length === 0) drivers.push("Flat day");
 
   const name = opts?.characterName ?? snap.symbol;
   const id = opts?.characterId ?? snap.symbol.toLowerCase();
   const blurb = personalityBlurb(behavior, snap.symbol, feeling);
-  const line = pickMoodLine(id, name, feeling, snap.change24h);
+  const line = pickMoodLine(id, name, feeling, change24h);
 
   return {
     mood,
@@ -310,6 +313,19 @@ export function pickMoodLine(
   return lines[h % lines.length]
     .replaceAll("{name}", name)
     .replaceAll("{pct}", pct);
+}
+
+/** Said while a coin has no price: still loading, or the feed is down */
+const NO_PRICE_LINES = [
+  "Chart's still loading. I refuse to have a mood before it does.",
+  "No tape. No mood. Just vibes pending.",
+  "Waiting on my candle. Nobody talk to me yet.",
+  "Can't see my price. Assuming I'm iconic.",
+  "The chart is late. Main character behavior.",
+];
+
+function pickFrom(lines: string[], id: string) {
+  return lines[hashId(id) % lines.length];
 }
 
 const MOOD_LINES: Record<ChartFeeling, string[]> = {

@@ -6,7 +6,6 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { CastFigureImage } from "@/components/home/CastFigureImage";
 import { FloorScene } from "@/components/home/FloorScene";
 import { useWorld } from "@/context/WorldContext";
-import { MOCK_MARKET } from "@/data/market";
 import { useLiveMarket } from "@/hooks/useLiveMarket";
 import type { HomeContent } from "@/lib/homeContent";
 
@@ -155,7 +154,7 @@ function Housemate({
   const { market } = useLiveMarket();
   const who = findCharacter(id);
   if (!who) return null;
-  const change = (market[id] ?? MOCK_MARKET[id])?.change24h;
+  const change = market[id]?.change24h;
 
   return (
     <button

@@ -5,9 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import { useInView } from "framer-motion";
 import { CharacterLogo } from "@/components/characters/CharacterLogo";
 import { CastFigureImage } from "@/components/home/CastFigureImage";
-import { formatCoinPrice, Sparkline } from "@/components/ui/SparklinePill";
+import { formatCoinPrice, formatMarketCap, Sparkline } from "@/components/ui/SparklinePill";
 import { useWorld } from "@/context/WorldContext";
-import { feelingFromMarket, MOCK_MARKET, pickMoodLine } from "@/data/market";
+import { feelingFromMarket, pickMoodLine } from "@/data/market";
 import { useLiveMarket } from "@/hooks/useLiveMarket";
 import type { HomeContent } from "@/lib/homeContent";
 import type { MarketSnap } from "@/lib/types";
@@ -30,7 +30,7 @@ function signed(n: number) {
   return s === "0.0" || s === "-0.0" ? "0.0%" : `${n > 0 ? "+" : ""}${s}%`;
 }
 
-/** How long to wait for real prices before the samples open the market */
+/** How long to wait for prices before the chart opens without them */
 const PATIENCE_MS = 2500;
 
 /**
@@ -57,10 +57,9 @@ export function CastLineup({ title, body, ids }: HomeContent["cast"]) {
     .map(findCharacter)
     .filter((c) => c != null)
     .map((c) => {
-      const snap = market[c.id] ?? MOCK_MARKET[c.id];
-      // Next to real prices a made-up one would be a lie, so it sits at flat
-      const known = source !== "live" || snap?.live;
-      return { c, snap, change: known ? changeIn(snap, range) : undefined };
+      // Without a price a housemate has no change either, and stands at flat
+      const snap = market[c.id];
+      return { c, snap, change: changeIn(snap, range) };
     });
   if (!cast.length) return null;
 
@@ -174,6 +173,7 @@ export function CastLineup({ title, body, ids }: HomeContent["cast"]) {
           <p>
             {star.snap ? `$${star.c.ticker} ${formatCoinPrice(star.snap.price)} ` : `$${star.c.ticker} `}
             {star.change != null ? <b data-up={up}>{signed(star.change)}</b> : null}
+            {star.snap?.marketCap ? <> · MC {formatMarketCap(star.snap.marketCap)}</> : null}
           </p>
         </div>
         {star.snap?.spark7d ? (
@@ -203,7 +203,14 @@ export function CastLineup({ title, body, ids }: HomeContent["cast"]) {
         </div>
       </div>
       <p className="cast__note">
-        {source === "live" ? `Live prices, ${words}.` : "Sample prices."} Not financial advice.
+        {source === "live"
+          ? `Live prices, ${words}.`
+          : source === "loading"
+            ? "Loading live prices…"
+            : updatedAt
+              ? "Live prices are paused. These are the last ones we got."
+              : "Live prices are not available right now."}{" "}
+        Not financial advice.
       </p>
     </section>
   );

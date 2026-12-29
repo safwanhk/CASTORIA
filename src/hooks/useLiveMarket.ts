@@ -1,161 +1,118 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { MOCK_MARKET, setCurrentMarket } from "@/data/market";
+import { useSyncExternalStore } from "react";
+import { setCurrentMarket } from "@/data/market";
 import type { CharacterId, MarketSnap } from "@/lib/types";
 
-export type LiveMarketSource = "live" | "fallback";
+/** "offline" means no prices, or the last ones are too old to call live */
+export type LiveMarketSource = "loading" | "live" | "offline";
 
 export interface LiveMarketState {
-  market: Record<CharacterId, MarketSnap>;
+  /** Only real quotes. A coin without one is simply not in here. */
+  market: Partial<Record<CharacterId, MarketSnap>>;
   source: LiveMarketSource;
   updatedAt: string | null;
 }
 
-const POLL_INTERVAL_MS = 60_000;
-const CACHE_TTL_MS = 55_000;
+const POLL_MS = 30_000;
+/** Until the first prices arrive, ask again sooner */
+const RETRY_MS = 10_000;
+const REQUEST_TIMEOUT_MS = 12_000;
+/** Older than this and the prices stay up, but are no longer called live */
+const LIVE_FOR_MS = 3 * 60_000;
 
-interface SharedMarketCache {
-  state: LiveMarketState;
-  fetchedAt: number;
-}
+const INITIAL_STATE: LiveMarketState = { market: {}, source: "loading", updatedAt: null };
 
-let sharedCache: SharedMarketCache | null = null;
-let inFlightRequest: Promise<LiveMarketState | null> | null = null;
-let activeController: AbortController | null = null;
-const listeners = new Set<(next: LiveMarketState) => void>();
+// One poll for the whole page, however many components show a price
+let state = INITIAL_STATE;
+let timer: number | undefined;
+let askedAt = 0;
+let asking = false;
+const listeners = new Set<() => void>();
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function isValidMarketSnap(value: unknown): value is MarketSnap {
-  if (!isRecord(value)) return false;
+function isSnap(value: unknown): value is MarketSnap {
   return (
+    isRecord(value) &&
     typeof value.symbol === "string" &&
     typeof value.price === "number" &&
-    Number.isFinite(value.price) &&
-    typeof value.change24h === "number" &&
-    Number.isFinite(value.change24h) &&
+    value.price > 0 &&
     typeof value.volume24h === "number" &&
-    Number.isFinite(value.volume24h) &&
-    typeof value.volatility === "number" &&
-    Number.isFinite(value.volatility)
+    typeof value.volatility === "number"
   );
 }
 
-function parseMarketResponse(payload: unknown): LiveMarketState | null {
-  if (!isRecord(payload) || !isRecord(payload.market)) return null;
+async function fetchMarket(): Promise<Pick<LiveMarketState, "market" | "updatedAt"> | null> {
+  try {
+    const res = await fetch("/api/market", {
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      headers: { Accept: "application/json" },
+    });
+    if (!res.ok) return null;
+    const json: unknown = await res.json();
+    if (!isRecord(json) || !isRecord(json.market) || typeof json.updatedAt !== "string") return null;
+    const market: LiveMarketState["market"] = {};
+    for (const [id, snap] of Object.entries(json.market)) if (isSnap(snap)) market[id] = snap;
+    return { market, updatedAt: json.updatedAt };
+  } catch {
+    return null;
+  }
+}
 
-  const merged: Record<CharacterId, MarketSnap> = { ...MOCK_MARKET };
-  for (const [id, rawSnap] of Object.entries(payload.market)) {
-    if (isValidMarketSnap(rawSnap)) {
-      merged[id] = rawSnap;
+async function poll() {
+  window.clearTimeout(timer);
+  if (asking) return;
+  asking = true;
+  askedAt = Date.now();
+  // A failed poll keeps the last real prices on screen
+  const next = (await fetchMarket()) ?? state;
+  asking = false;
+
+  const age = next.updatedAt ? Date.now() - Date.parse(next.updatedAt) : Infinity;
+  const source = age < LIVE_FOR_MS ? "live" : "offline";
+  if (next.updatedAt !== state.updatedAt || source !== state.source) {
+    state = { market: next.market, updatedAt: next.updatedAt, source };
+    if (state.updatedAt) setCurrentMarket(state.market, state.updatedAt);
+    listeners.forEach((l) => l());
+  }
+  if (listeners.size) schedule();
+}
+
+function schedule() {
+  window.clearTimeout(timer);
+  const wait = state.updatedAt ? POLL_MS : RETRY_MS;
+  timer = window.setTimeout(() => {
+    // A hidden tab stops asking and catches up when it is looked at again
+    if (!document.hidden) void poll();
+  }, Math.max(0, askedAt + wait - Date.now()));
+}
+
+function onVisible() {
+  if (!document.hidden) schedule();
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  if (listeners.size === 1) {
+    document.addEventListener("visibilitychange", onVisible);
+    schedule();
+  }
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.clearTimeout(timer);
     }
-  }
-
-  const source: LiveMarketSource =
-    payload.source === "live" ? "live" : "fallback";
-  const updatedAt =
-    typeof payload.updatedAt === "string" ? payload.updatedAt : null;
-
-  return { market: merged, source, updatedAt };
+  };
 }
-
-function notifyListeners(next: LiveMarketState): void {
-  for (const listener of listeners) {
-    listener(next);
-  }
-}
-
-async function fetchSharedMarket(force = false): Promise<LiveMarketState | null> {
-  const now = Date.now();
-  if (!force && sharedCache && now - sharedCache.fetchedAt < CACHE_TTL_MS) {
-    return sharedCache.state;
-  }
-
-  if (inFlightRequest) {
-    return inFlightRequest;
-  }
-
-  const controller = new AbortController();
-  activeController = controller;
-
-  inFlightRequest = (async () => {
-    try {
-      const res = await fetch("/api/market", {
-        signal: controller.signal,
-        headers: { Accept: "application/json" },
-      });
-      if (!res.ok) return null;
-
-      const json: unknown = await res.json();
-      const parsed = parseMarketResponse(json);
-      if (!parsed) return null;
-
-      sharedCache = { state: parsed, fetchedAt: Date.now() };
-      setCurrentMarket(parsed.market, parsed.updatedAt ?? new Date().toISOString());
-      notifyListeners(parsed);
-      return parsed;
-    } catch {
-      return null;
-    } finally {
-      if (activeController === controller) {
-        activeController = null;
-        inFlightRequest = null;
-      }
-    }
-  })();
-
-  return inFlightRequest;
-}
-
-const INITIAL_STATE: LiveMarketState = {
-  market: MOCK_MARKET,
-  source: "fallback",
-  updatedAt: null,
-};
 
 export function useLiveMarket(): LiveMarketState {
-  const [state, setState] = useState<LiveMarketState>(INITIAL_STATE);
-
-  useEffect(() => {
-    let active = true;
-
-    const listener = (next: LiveMarketState) => {
-      if (active) {
-        setState(next);
-      }
-    };
-
-    listeners.add(listener);
-
-    if (sharedCache) {
-      setState(sharedCache.state);
-    }
-
-    void fetchSharedMarket(false).then((next) => {
-      if (active && next) {
-        setState(next);
-      }
-    });
-
-    const intervalId = window.setInterval(() => {
-      void fetchSharedMarket(false);
-    }, POLL_INTERVAL_MS);
-
-    return () => {
-      active = false;
-      window.clearInterval(intervalId);
-      listeners.delete(listener);
-      if (listeners.size === 0 && activeController) {
-        activeController.abort();
-        activeController = null;
-        // The next visitor of this hook must start a request of its own
-        inFlightRequest = null;
-      }
-    };
-  }, []);
-
-  return state;
+  return useSyncExternalStore(
+    subscribe,
+    () => state,
+    () => INITIAL_STATE,
+  );
 }
