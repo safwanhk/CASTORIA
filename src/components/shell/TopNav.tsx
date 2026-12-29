@@ -9,6 +9,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { GithubButton } from "@/components/shell/GithubButton";
 import { MusicMuteButton } from "@/components/shell/MusicMuteButton";
 import { useWorld } from "@/context/WorldContext";
 
@@ -129,9 +130,9 @@ export function TopNav({
           })}
       </nav>
 
-      <div className="ml-auto flex items-center gap-4">
+      <div className="ml-auto flex items-center gap-4 max-sm:gap-2.5">
           {liveDates.length > 0 ? (
-            <Link href="/news" className="broadcast-live" title="Breaking news">
+            <Link href="/news" className="broadcast-live max-[350px]:hidden!" title="Breaking news">
               <span
                 className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]"
                 aria-hidden
@@ -148,6 +149,8 @@ export function TopNav({
           )}
 
           <MusicMuteButton />
+
+          <GithubButton />
 
           <Link
             href="/enter"
