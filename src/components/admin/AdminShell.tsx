@@ -2,11 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  fetchAdminSession,
-  lockAdmin,
-  unlockAdmin,
-} from "@/lib/adminAuth";
+import { signOut, stillSignedIn } from "@/lib/adminAuth";
 import {
   cloneWorld,
   createSeedWorld,
@@ -18,7 +14,9 @@ import {
 } from "@/lib/worldState";
 import { deriveStatsFromWorld, parseWorldState } from "@/lib/worldSchema";
 import { publishWorld, worldVersion } from "@/app/admin/actions";
+import { AdminLogin } from "@/components/admin/AdminLogin";
 import { AdminPanels, type AdminSection } from "@/components/admin/AdminPanels";
+import { BrandMark } from "@/components/admin/BrandMark";
 import { HomeEditor } from "@/components/admin/HomeEditor";
 
 const NAV_GROUPS: {
@@ -66,34 +64,6 @@ const NAV_GROUPS: {
 
 const NAV_FLAT = NAV_GROUPS.flatMap((g) => g.items);
 
-function BrandMark({ size = 18 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden
-      className="block shrink-0"
-    >
-      <path
-        d="M12 2c1.2 2.4 2 4.2 2 6.2A2.2 2.2 0 0 1 12 10.4 2.2 2.2 0 0 1 10 8.2C10 6.2 10.8 4.4 12 2Z"
-        fill="var(--accent)"
-      />
-      <path
-        d="M8.2 11.2c0-1.7.7-3.2 1.8-4.4-.2 2.1.5 3.5 1.8 4.6 1.4 1.1 2.2 2.5 2.2 4.2 0 2.4-1.9 4.4-4.2 4.4S5.6 18 5.6 15.6c0-1.8.9-3.3 2.6-4.4Z"
-        fill="var(--gold)"
-        opacity="0.95"
-      />
-      <path
-        d="M15.8 11.2c1.7 1.1 2.6 2.6 2.6 4.4 0 2.4-1.9 4.4-4.2 4.4-1.2 0-2.3-.5-3.1-1.3 2.2-.3 3.7-1.8 3.7-3.9 0-1.5-.7-2.7-1.8-3.7 1-.3 2-.8 2.8-1.9Z"
-        fill="var(--text)"
-        opacity="0.9"
-      />
-    </svg>
-  );
-}
-
 function MenuIcon({ open }: { open: boolean }) {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -116,14 +86,11 @@ function MenuIcon({ open }: { open: boolean }) {
   );
 }
 
-export function AdminShell() {
-  const [unlocked, setUnlocked] = useState(false);
-  const [checking, setChecking] = useState(true);
-  const [pin, setPin] = useState("");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+/** Rendered only for signed-in admins. `canPublish` is for show: the server checks it. */
+export function AdminShell({ canPublish, userName }: { canPublish: boolean; userName: string }) {
+  const [signedOut, setSignedOut] = useState(false);
   const [section, setSection] = useState<AdminSection>("home");
-  const [draft, setDraft] = useState<WorldState>(() => createSeedWorld());
+  const [draft, setDraft] = useState<WorldState>(() => cloneWorld(getWorld()));
   const [savedFlash, setSavedFlash] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -138,16 +105,31 @@ export function AdminShell() {
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      const ok = await fetchAdminSession();
-      if (ok) baseVersion.current = await worldVersion();
-      if (cancelled) return;
-      setUnlocked(ok);
-      setDraft(cloneWorld(getWorld()));
-      setChecking(false);
-    })();
+    worldVersion().then((version) => {
+      if (!cancelled) baseVersion.current = version;
+    });
     return () => {
       cancelled = true;
+    };
+  }, []);
+
+  // Working in here keeps the session going, walking away ends it
+  useEffect(() => {
+    let active = false;
+    const onActivity = () => {
+      active = true;
+    };
+    const timer = window.setInterval(async () => {
+      const wasActive = active;
+      active = false;
+      if (!(await stillSignedIn(wasActive))) setSignedOut(true);
+    }, 60_000);
+    window.addEventListener("keydown", onActivity);
+    window.addEventListener("pointerdown", onActivity);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("keydown", onActivity);
+      window.removeEventListener("pointerdown", onActivity);
     };
   }, []);
 
@@ -165,21 +147,6 @@ export function AdminShell() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [navOpen]);
-
-  const onUnlock = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    const ok = await unlockAdmin(pin);
-    if (ok) baseVersion.current = await worldVersion();
-    setBusy(false);
-    if (ok) {
-      setUnlocked(true);
-      setDraft(cloneWorld(getWorld()));
-    } else {
-      setError("Wrong PIN");
-    }
-  };
 
   const save = async () => {
     setSaveError("");
@@ -207,6 +174,7 @@ export function AdminShell() {
     }
     if (!result.ok) {
       setSaveError(result.message);
+      if (result.reason === "signed-out") setSignedOut(true);
       return;
     }
     baseVersion.current = result.version;
@@ -313,92 +281,24 @@ export function AdminShell() {
         <button
           type="button"
           onClick={async () => {
-            await lockAdmin();
-            setUnlocked(false);
-            setNavOpen(false);
+            if (await signOut()) window.location.reload();
+            else setSaveError("Couldn't reach the server. You are still signed in.");
           }}
           className="w-full rounded-[11px] px-3 py-2.5 text-left text-[12px] text-faint transition-colors hover:bg-panel hover:text-dim sm:py-2"
         >
-          Lock admin
+          Lock admin ({userName})
         </button>
       </div>
     </>
   );
 
-  if (checking) {
-    return (
-      <div className="grid min-h-dvh place-items-center bg-bg font-mono text-[12px] text-faint">
-        Checking admin session…
-      </div>
-    );
-  }
-
-  if (!unlocked) {
-    return (
-      <div className="relative grid min-h-dvh place-items-center overflow-hidden bg-bg px-4 py-8">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-70"
-          style={{
-            background:
-              "radial-gradient(ellipse 70% 50% at 50% 20%, rgba(60,60,250,0.16), transparent 60%), radial-gradient(ellipse 50% 40% at 80% 80%, rgba(65,88,255,0.08), transparent 55%)",
-          }}
-        />
-        <div className="candle-grid pointer-events-none absolute inset-0 opacity-40" />
-        <form
-          onSubmit={onUnlock}
-          className="relative w-full max-w-[400px] overflow-hidden rounded-[18px] border border-line bg-panel/95 p-5 shadow-[0_30px_100px_rgba(0,0,0,0.55)] backdrop-blur-sm sm:p-7"
-        >
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent" />
-          <div className="flex items-center gap-3">
-            <div className="grid h-11 w-11 place-items-center rounded-[12px] border border-line bg-[#100e0c]">
-              <BrandMark size={22} />
-            </div>
-            <div>
-              <div className="font-mono text-[10px] tracking-[0.16em] text-faint uppercase">
-                castoria
-              </div>
-              <div className="text-[13px] text-dim">Control room</div>
-            </div>
-          </div>
-          <h1 className="mt-5 text-[28px] font-semibold tracking-[-0.04em] text-text sm:mt-6 sm:text-[32px]">
-            Unlock admin
-          </h1>
-          <p className="mt-2 text-[13.5px] leading-relaxed text-dim">
-            Edit the home page and the world, then publish when it looks right.
-          </p>
-          <input
-            type="password"
-            value={pin}
-            onChange={(e) => setPin(e.target.value)}
-            placeholder="PIN"
-            className="mt-5 w-full rounded-[12px] border border-line2 bg-[#100e0c] px-4 py-3 text-[16px] text-text outline-none placeholder:text-faint focus:border-accent focus:shadow-[0_0_0_3px_rgba(60,60,250,0.12)] sm:mt-6 sm:text-[15px]"
-            autoFocus
-            autoComplete="current-password"
-            disabled={busy}
-          />
-          {error ? (
-            <p className="mt-2 text-[12px] text-accent">{error}</p>
-          ) : null}
-          <button
-            type="submit"
-            disabled={busy}
-            className="mt-4 h-11 w-full rounded-[12px] bg-accent text-[14px] font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[#4158FF] disabled:opacity-50"
-          >
-            {busy ? "Checking…" : "Unlock"}
-          </button>
-          <Link
-            href="/"
-            className="mt-4 block text-center text-[12px] text-faint transition-colors hover:text-dim"
-          >
-            ← Back to The Villa
-          </Link>
-        </form>
-      </div>
-    );
-  }
-
   return (
     <div className="flex h-dvh overflow-hidden bg-bg text-text">
+      {signedOut ? (
+        <div className="fixed inset-0 z-50 overflow-y-auto">
+          <AdminLogin onDone={() => setSignedOut(false)} />
+        </div>
+      ) : null}
       {/* Desktop sidebar */}
       <aside className="relative hidden h-full w-[248px] shrink-0 flex-col border-r border-line bg-[#0c0a09] lg:flex">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(ellipse_at_top,rgba(60,60,250,0.12),transparent_70%)]" />
@@ -435,6 +335,8 @@ export function AdminShell() {
         <HomeEditor
           characters={draft.characters}
           onOpenMenu={() => setNavOpen(true)}
+          canPublish={canPublish}
+          onSignedOut={() => setSignedOut(true)}
         />
       </div>
 
@@ -479,6 +381,9 @@ export function AdminShell() {
               </div>
             </div>
 
+            {canPublish ? null : (
+              <span className="rounded-full border border-line2 px-3 py-1.5 text-[12px] text-dim">View only</span>
+            )}
             {saveError ? (
               <span role="alert" className="max-w-[340px] rounded-[12px] border border-[rgba(60,60,250,0.35)] bg-[rgba(60,60,250,0.1)] px-3 py-1.5 text-[12px] text-[#ffb3b3]">
                 {saveError}
@@ -510,7 +415,7 @@ export function AdminShell() {
               <button
                 type="button"
                 onClick={save}
-                disabled={!dirty || saving}
+                disabled={!canPublish || !dirty || saving}
                 className="rounded-[11px] bg-accent px-4 py-2 text-[12px] font-semibold text-[var(--accent-ink)] shadow-[0_8px_24px_rgba(60,60,250,0.25)] transition-colors hover:bg-[#4158FF] disabled:opacity-30 disabled:shadow-none"
               >
                 {saving ? "Publishing…" : "Publish"}
@@ -521,7 +426,7 @@ export function AdminShell() {
             <button
               type="button"
               onClick={save}
-              disabled={!dirty || saving}
+              disabled={!canPublish || !dirty || saving}
               className="rounded-[11px] bg-accent px-3.5 py-2 text-[12px] font-semibold text-[var(--accent-ink)] disabled:opacity-30 md:hidden"
             >
               {saving ? "Publishing…" : "Publish"}

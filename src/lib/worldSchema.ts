@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+// Zod would otherwise build its checks with eval, which the site's script policy blocks
+z.config({ jitless: true });
+
 const relationshipStatus = z.enum([
   "single",
   "talking",

@@ -46,10 +46,7 @@ export default function RulesPage() {
       </div>
 
       <p className="page-max mt-14 text-[14px] text-[var(--faint)]">
-        {world.site.mockBadge}{" "}
-        <Link href="/admin" className="underline hover:text-[var(--text)]">
-          Admin
-        </Link>
+        {world.site.mockBadge}
       </p>
     </div>
   );

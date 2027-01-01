@@ -56,7 +56,6 @@ export function TopNav({
     { href: "/news", label: s.navNews },
     { href: "/rules", label: s.navRules },
     { href: "/enter", label: s.navEnter },
-    { href: "/admin", label: "Admin" },
   ];
 
   const on = (href: string) => {

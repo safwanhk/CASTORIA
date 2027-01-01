@@ -1,5 +1,5 @@
 import { FLOORS } from "@/data/floors";
-import { FloorWalkClient } from "@/app/building/walk/[floorId]/WalkClient";
+import { FloorWalkClient } from "./WalkClient";
 
 export function generateStaticParams() {
   return FLOORS.map((f) => ({ floorId: f.id }));

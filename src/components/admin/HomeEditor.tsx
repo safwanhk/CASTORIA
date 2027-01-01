@@ -39,9 +39,13 @@ function stamp(version: string) {
 export function HomeEditor({
   characters,
   onOpenMenu,
+  canPublish,
+  onSignedOut,
 }: {
   characters: Character[];
   onOpenMenu: () => void;
+  canPublish: boolean;
+  onSignedOut: () => void;
 }) {
   const [live, setLive] = useState<{ version: string; data: HomeContent } | null>(null);
   const [draft, setDraft] = useState<HomeContent | null>(null);
@@ -150,6 +154,7 @@ export function HomeEditor({
         setNote({ bad: false, text: "Published. Every visitor sees it now." });
       } else {
         setNote({ bad: true, text: r.message });
+        if (r.reason === "signed-out") onSignedOut();
       }
     } catch {
       setNote({ bad: true, text: "Couldn't reach the server. Nothing was published." });
@@ -410,7 +415,7 @@ export function HomeEditor({
         <div className="min-w-0 flex-1">
           <h1 className="m-0 text-[18px] font-medium tracking-[-0.02em]">Home page</h1>
           <p className="m-0 text-[12.5px] text-dim">
-            {dirty ? "Unpublished changes" : live.version ? `Live since ${stamp(live.version)}` : "Showing the original page"}
+            {!canPublish ? "View only" : dirty ? "Unpublished changes" : live.version ? `Live since ${stamp(live.version)}` : "Showing the original page"}
           </p>
         </div>
         {history.length ? (
@@ -443,7 +448,7 @@ export function HomeEditor({
         </button>
         <button
           type="button"
-          disabled={!dirty || busy || Boolean(problem)}
+          disabled={!canPublish || !dirty || busy || Boolean(problem)}
           onClick={publish}
           className="h-10 rounded-[11px] bg-accent px-5 text-[13px] font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-35"
         >

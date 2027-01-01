@@ -115,7 +115,8 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     const host = hostRef.current;
-    if (!host) return;
+    // In the admin editor's preview frame a script from outside could reach the editor
+    if (!host || window.self !== window.top) return;
 
     const unlockSound = () => {
       if (cancelled || !wantSoundRef.current) return;

@@ -1,7 +1,11 @@
-"use client";
+import { AdminEditor } from "@/components/admin/AdminEditor";
+import { AdminLogin } from "@/components/admin/AdminLogin";
+import { currentAdmin } from "@/lib/adminSession";
 
-import { AdminShell } from "@/components/admin/AdminShell";
+export const instant = false;
 
-export default function AdminPage() {
-  return <AdminShell />;
+/** The editor is only sent to signed-in admins. Every action checks again. */
+export default async function AdminPage() {
+  const user = await currentAdmin();
+  return user ? <AdminEditor canPublish={user.canPublish} userName={user.name} /> : <AdminLogin />;
 }

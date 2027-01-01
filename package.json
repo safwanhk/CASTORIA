@@ -9,7 +9,9 @@
     "lint": "eslint",
     "optimize-glb": "echo Drop {id}.glb into public/models/characters then: npx gltfpack -i input.glb -o public/models/characters/{id}.glb -si 0.04 && set useCharacter3D true for that id only",
     "generate:glb": "node scripts/generate-trellis.mjs",
-    "generate:meshy": "node scripts/generate-meshy.mjs"
+    "generate:meshy": "node scripts/generate-meshy.mjs",
+    "admin:setup": "node scripts/admin-setup.mjs",
+    "test:security": "node --test \"tests/security/*.test.mjs\""
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
@@ -19,7 +21,7 @@
     "leva": "^0.10.1",
     "lucide-react": "^1.86.0",
     "maath": "^0.10.8",
-    "next": "16.5.0",
+    "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "three": "^0.187.0",
@@ -32,7 +34,7 @@
     "@types/react-dom": "^19",
     "@types/three": "^0.187.0",
     "eslint": "^10",
-    "eslint-config-next": "16.5.0",
+    "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

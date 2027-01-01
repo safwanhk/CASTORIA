@@ -1,5 +1,7 @@
 import { connection, NextResponse } from "next/server";
 import { COINS, type Coin } from "@/data/coins";
+import { createLimiter } from "@/lib/rateLimit";
+import { clientIp } from "@/lib/requestGuard";
 import type { CharacterId, MarketSnap } from "@/lib/types";
 
 /**
@@ -34,6 +36,9 @@ export interface MarketApiResponse {
 }
 
 type Json = Record<string, unknown>;
+
+/** A page asks twice a minute, so this leaves room for a whole office */
+const visitors = createLimiter(120, 60_000);
 
 let last: { data: MarketApiResponse; at: number } | null = null;
 let inFlight: Promise<MarketApiResponse | null> | null = null;
@@ -142,8 +147,16 @@ async function readMarket(): Promise<MarketApiResponse | null> {
     : null;
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   await connection();
+
+  const wait = visitors.take(clientIp(request.headers));
+  if (wait) {
+    return NextResponse.json(
+      { error: "Too many requests." },
+      { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": String(wait) } },
+    );
+  }
 
   if (!last || Date.now() - last.at >= CACHE_TTL_MS) {
     // Visitors who arrive together share one trip to DEX Screener

@@ -1,78 +1,46 @@
 /**
- * Client-side admin unlock helpers.
- * PIN verification happens on the server (`/api/admin/session`).
- * The httpOnly cookie is the real session; sessionStorage is a UX cache only.
+ * The browser's side of the admin sign-in. It only asks: the server decides,
+ * and the session lives in a cookie that scripts can't read.
  */
+const call = (method: string, body?: object) =>
+  fetch("/api/admin/session", {
+    method,
+    credentials: "same-origin",
+    cache: "no-store",
+    headers: body ? { "Content-Type": "application/json" } : undefined,
+    body: body && JSON.stringify(body),
+  });
 
-const UX_KEY = "candle-crush.admin.ux";
-
-export function isAdminUnlocked(): boolean {
-  if (typeof window === "undefined") return false;
-  return sessionStorage.getItem(UX_KEY) === "1";
-}
-
-export function markAdminUnlocked() {
-  if (typeof window === "undefined") return;
-  sessionStorage.setItem(UX_KEY, "1");
-}
-
-export function markAdminLocked() {
-  if (typeof window === "undefined") return;
-  sessionStorage.removeItem(UX_KEY);
-}
-
-export async function fetchAdminSession(): Promise<boolean> {
+/** Null when signed in, otherwise what went wrong. */
+export async function signIn(name: string, password: string, code: string): Promise<string | null> {
   try {
-    const res = await fetch("/api/admin/session", {
-      method: "GET",
-      credentials: "same-origin",
-      cache: "no-store",
-    });
-    if (!res.ok) {
-      markAdminLocked();
-      return false;
-    }
-    const data = (await res.json()) as { unlocked?: boolean };
-    if (data.unlocked) {
-      markAdminUnlocked();
-      return true;
-    }
-    markAdminLocked();
-    return false;
+    const res = await call("POST", { name, password, code });
+    if (res.ok) return null;
+    const { error } = (await res.json()) as { error?: string };
+    return error ?? "Sign-in didn't work. Try again.";
   } catch {
-    markAdminLocked();
-    return false;
+    return "Couldn't reach the server. Try again.";
   }
 }
 
-export async function unlockAdmin(pin: string): Promise<boolean> {
+/**
+ * Is the session still going? `active` also keeps it going.
+ * A lost connection doesn't count as signed out.
+ */
+export async function stillSignedIn(active: boolean): Promise<boolean> {
   try {
-    const res = await fetch("/api/admin/session", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pin }),
-    });
-    if (!res.ok) {
-      markAdminLocked();
-      return false;
-    }
-    markAdminUnlocked();
+    const res = await call(active ? "PUT" : "GET");
+    if (res.status === 401) return false;
+    return res.ok ? ((await res.json()) as { unlocked: boolean }).unlocked : true;
+  } catch {
     return true;
-  } catch {
-    markAdminLocked();
-    return false;
   }
 }
 
-export async function lockAdmin(): Promise<void> {
-  markAdminLocked();
+export async function signOut(): Promise<boolean> {
   try {
-    await fetch("/api/admin/session", {
-      method: "DELETE",
-      credentials: "same-origin",
-    });
+    return (await call("DELETE")).ok;
   } catch {
-    // UX lock still applied
+    return false;
   }
 }

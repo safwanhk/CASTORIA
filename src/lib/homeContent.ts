@@ -4,6 +4,9 @@
  */
 import { z } from "zod";
 
+// Zod would otherwise build its checks with eval, which the site's script policy blocks
+z.config({ jitless: true });
+
 const text = (max: number) => z.string().trim().min(1, "Can't be empty").max(max);
 
 /** A page on this site, a place on this page, or a full https address. */

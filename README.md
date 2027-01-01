@@ -8,7 +8,7 @@
 - Three.js / React Three Fiber (Villa 3D + floor walkthroughs)
 - Framer Motion (available for page / UI motion)
 - Zod-validated `WorldState` in localStorage
-- Server-verified admin PIN (`ADMIN_PIN`)
+- Admin accounts with a password, an authenticator code and roles (see [SECURITY.md](SECURITY.md))
 
 ## Scripts
 
@@ -16,14 +16,13 @@
 npm run dev
 npm run build
 npm start
+npm run admin:setup      # add an admin or change a password
+npm run test:security    # after npm run build
 ```
 
 ## Environment
 
-```bash
-ADMIN_PIN=your-secret-pin
-ADMIN_SESSION_SECRET=long-random-string
-```
+`npm run admin:setup` writes `ADMIN_USERS` and `ADMIN_SESSION_SECRET`. The rest is listed in `.env.example`.
 
 ## Routes
 

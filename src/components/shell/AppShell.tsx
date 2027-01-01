@@ -33,15 +33,10 @@ function ShellFallback({ children }: { children: React.ReactNode }) {
 function AppShellInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { world } = useWorld();
-  const isAdmin = pathname?.startsWith("/admin");
   const isWalk = pathname?.startsWith("/building/walk");
   // The villa is a full-window stage; every other page scrolls under the bar
   const isStage = pathname?.startsWith("/villa");
   const isImmersive = isWalk;
-
-  if (isAdmin) {
-    return <>{children}</>;
-  }
 
   if (isWalk) {
     return (
